@@ -334,13 +334,29 @@ async function checkEspHardwareStatus() {
         const lt = cloudData.live_telemetry || {};
         const s = lt.sensors || {};
         const st = lt.status || {};
+        const nowMs = Date.now();
+        let cloudOnline = !!cloudData.esp_connected;
+        if (!cloudOnline && cloudData.tb_sig) {
+          if (window.__vercelTbSig === undefined) {
+            window.__vercelTbSig = cloudData.tb_sig;
+          } else if (cloudData.tb_sig !== window.__vercelTbSig) {
+            window.__vercelTbSig = cloudData.tb_sig;
+            window.__vercelTbLastChangeMs = nowMs;
+          }
+          if (window.__vercelTbLastChangeMs && (nowMs - window.__vercelTbLastChangeMs <= 18000)) {
+            cloudOnline = true;
+          }
+        }
+        const tbHint = cloudData.tb_configured === false
+          ? 'THINGSBOARD_TOKEN belum diset di Vercel'
+          : 'ThingsBoard Cloud Relay';
         data = {
-          esp_connected: !!cloudData.esp_connected,
+          esp_connected: cloudOnline,
           port: 'IoT Nirkabel (Wi-Fi / Cloud)',
           connection_mode: 'wireless_iot',
           wifi_ssid: 'Wi-Fi IoT Cloud',
-          wifi_ip: 'ThingsBoard Cloud Relay',
-          rgb_led: cloudData.esp_connected ? '🟢 Aktif (IoT Nirkabel)' : '🔴 Offline (Perangkat Mati / Tercabut)',
+          wifi_ip: tbHint,
+          rgb_led: cloudOnline ? '🟢 Aktif (IoT Nirkabel)' : '🔴 Offline (Perangkat Mati / Tercabut)',
           active_firmware_version: cloudData.fw_version || st.firmware_version || '1.2.0',
           dht1_temp: typeof s.dht1_temp === 'number' ? s.dht1_temp : 0,
           dht1_hum: typeof s.dht1_hum === 'number' ? s.dht1_hum : 0,
@@ -3221,7 +3237,17 @@ function connectWebSocketBackend() {
                 const cloudRes = await fetch('/api/cloud').catch(() => null);
                 if (cloudRes && cloudRes.ok) {
                   const cloudJson = await cloudRes.json();
-                  if (cloudJson && cloudJson.live_telemetry && cloudJson.live_telemetry.sensors) {
+                  const nowPollMs = Date.now();
+                  if (cloudJson && cloudJson.tb_sig) {
+                    if (window.__vercelTbSig === undefined) {
+                      window.__vercelTbSig = cloudJson.tb_sig;
+                    } else if (cloudJson.tb_sig !== window.__vercelTbSig) {
+                      window.__vercelTbSig = cloudJson.tb_sig;
+                      window.__vercelTbLastChangeMs = nowPollMs;
+                    }
+                  }
+                  const isLiveFresh = !!(cloudJson && (cloudJson.esp_connected || (window.__vercelTbLastChangeMs && (nowPollMs - window.__vercelTbLastChangeMs <= 18000))));
+                  if (isLiveFresh && cloudJson.live_telemetry && cloudJson.live_telemetry.sensors) {
                     const lt = cloudJson.live_telemetry;
                     const s = lt.sensors || {};
                     const st = lt.status || {};

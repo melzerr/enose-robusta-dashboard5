@@ -123,6 +123,7 @@ module.exports = async (req, res) => {
       let fwVer = '1.2.0';
       let isEspActive = false;
       let activeMode = 'standby';
+      let tbSig = null;
 
       // 1. Cek telemetri live dari In-Memory Serverless Cache (paling cepat, update <= 12 detik)
       const nowMs = Date.now();
@@ -197,6 +198,7 @@ module.exports = async (req, res) => {
 
           fwVer = clientAttrs.fw_version || lt.firmware_version || fwVer;
           liveTelemetry = lt;
+          tbSig = sig;
           if (freshByIso || (memLastTbChangeMs > 0 && (nowMs - memLastTbChangeMs <= 15000))) {
             isEspActive = true;
             activeMode = 'thingsboard_cloud_relay';
@@ -208,6 +210,8 @@ module.exports = async (req, res) => {
         success: true,
         connected: true,
         esp_connected: isEspActive,
+        tb_configured: Boolean(TB_TOKEN),
+        tb_sig: tbSig,
         mode: activeMode,
         live_telemetry: liveTelemetry,
         fw_version: fwVer,
