@@ -10,12 +10,12 @@ const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
 
-const TB_TOKEN = process.env.THINGSBOARD_TOKEN || '';
+const TB_TOKEN = (process.env.THINGSBOARD_TOKEN || '').trim();
 const TB_IP = '54.208.96.163';
 const TB_HOST = 'thingsboard.cloud';
 
-const COSMOS_HOST = process.env.AZURE_COSMOS_HOST || 'enose.documents.azure.com';
-const COSMOS_KEY = process.env.AZURE_COSMOS_KEY || '';
+const COSMOS_HOST = (process.env.AZURE_COSMOS_HOST || 'enose.documents.azure.com').trim();
+const COSMOS_KEY = (process.env.AZURE_COSMOS_KEY || '').trim();
 const COSMOS_DB = process.env.AZURE_COSMOS_DATABASE || 'enose_db';
 const COSMOS_COLL = process.env.AZURE_COSMOS_CONTAINER || 'telemetry';
 
