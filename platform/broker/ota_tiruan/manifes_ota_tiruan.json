@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "campaign_id": "ota-tiruan-m2-01",
+  "device_id": "g01-b01",
+  "ts": "2026-12-18T02:28:58Z",
+  "fw_version": "1.0.1-tiruan",
+  "fw_version_code": 101,
+  "fw_sha256": "fb9cf86a6d62ee2f4f3487d8d456b85ea8a1705effa59e3dfe7af6e214857994",
+  "fw_size_byte": 8192,
+  "chunk_size_byte": 1024,
+  "chunk_count": 8,
+  "chunk_encoding": "base64",
+  "min_fw_version_code": 100,
+  "allow_downgrade": false,
+  "timeout_unduh_s": 120,
+  "timeout_self_test_s": 45,
+  "catatan": "Paket OTA tiruan deterministik 8 KB untuk uji klien OTA Milestone M2 (sintetis)."
+}

@@ -1,0 +1,11 @@
+# Tata Letak Partisi Firmware A/B ESP32-S3 (Lampiran B.5 - Gambar B.1)
+# Diseragamkan dengan esp32/partitions.csv & alamat flash di esp32/src/iot/ota.rs
+# Slot aktif (ota_0 / ota_1) tidak pernah ditimpa saat unduhan OTA berlangsung.
+#
+# Name,     Type, SubType,  Offset,   Size,    Flags
+nvs,        data, nvs,      0x9000,   0x4000,
+otadata,    data, ota,      0xd000,   0x2000,
+phy_init,   data, phy,      0xf000,   0x1000,
+factory,    app,  factory,  0x10000,  0x100000,
+ota_0,      app,  ota_0,    0x110000, 0x100000,
+ota_1,      app,  ota_1,    0x210000, 0x100000,

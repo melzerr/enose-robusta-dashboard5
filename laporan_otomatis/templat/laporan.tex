@@ -1,0 +1,89 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,longtable}
+\usepackage[table]{xcolor}
+\usepackage{caption,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% Seluruh angka berasal dari nilai.tex hasil bangkitan (atau nilai_contoh.tex untuk uji tata letak)
+\IfFileExists{nilai.tex}{\input{nilai}}{\input{templat/nilai_contoh}}
+
+\title{Laporan Statistik Otomatis Platform IoT Sensor Gas\\
+\large Mata Kuliah Teknologi IoT --- Kelas 5C (Institut Teknologi Sepuluh Nopember)}
+\author{Sistem Pelaporan Otomatis Platform 5C}
+\date{\waktuBangkit{}}
+
+\begin{document}
+\maketitle
+
+\section*{Metadata Laporan}
+\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+\toprule
+Periode data & \periodeAwal{} sampai \periodeAkhir{} \\
+Dibangkitkan pada & \waktuBangkit{} \\
+Versi pembangkit & \versiPembangkit{} \\
+Jumlah perangkat & \jumlahPerangkat{} \\
+Baris masuk perhitungan & \barisDipakai{} \\
+Baris dikecualikan & \barisDikecualikan{} (sintetis dan di luar rentang) \\
+SHA-256 \texttt{stat.json} & \texttt{\hashStat{}} \\
+\bottomrule
+\end{tabularx}
+
+\section{Kesehatan Penerimaan Data}
+Pada periode ini platform menerima \pesanDiterima{} pesan sah non-sintetis, menolak \pesanDitolak{} pesan ke tabel surat mati, dan membuang \pesanDuplikat{} duplikat dengan laju penolakan \lajuPenolakan{}\%.
+
+\IfFileExists{gbr/penerimaan_waktu.pdf}{
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/penerimaan_waktu.pdf}
+\caption[Kesehatan penerimaan per jam]{Jumlah pesan diterima, ditolak, dan duplikat per jam. Sumber data: \texttt{dat/penerimaan\_per\_jam.dat}; skrip: \texttt{gnuplot/penerimaan\_waktu.gp}.}
+\end{figure}
+}{}
+
+\section{Ketersediaan Perangkat dan Sebaran Hasil Inferensi}
+Proporsi waktu daring dan episode luring per perangkat dihitung dari tabel \texttt{kejadian\_state\_online} (\texttt{synthetic = 0}), sedangkan sebaran label hasil inferensi dihitung dari \texttt{telemetri\_inference} (\texttt{synthetic = 0} dan \texttt{di\_luar\_rentang = 0}) pada \texttt{hasil/stat.json}.
+
+\IfFileExists{gbr/ketersediaan_perangkat.pdf}{
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/ketersediaan_perangkat.pdf}
+\caption[Ketersediaan perangkat]{Proporsi waktu daring per perangkat. Sumber data: \texttt{dat/ketersediaan\_perangkat.dat}; skrip: \texttt{gnuplot/ketersediaan.gp}.}
+\end{figure}
+}{}
+
+\section{Kelatenan Ujung ke Ujung}
+Kelatenan ujung ke ujung dari penanda waktu perangkat tersinkronisasi sampai waktu terima platform memiliki median \latensiMedian{} ms, persentil ke-95 \latensiPsembilanlima{} ms, dan nilai maksimum \latensiMaks{} ms.
+
+\IfFileExists{gbr/latensi_cdf.pdf}{
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/latensi_cdf.pdf}
+\caption[Distribusi kumulatif kelatenan ujung ke ujung]{Distribusi kumulatif empiris kelatenan ujung ke ujung. Sumber data: \texttt{dat/latensi\_cdf.dat}; skrip: \texttt{gnuplot/latensi\_cdf.gp}.}
+\end{figure}
+}{}
+
+\section{Ringkasan Kampanye OTA}
+Selama periode pelaporan tercatat \kampanyeOtaBerhasil{} kampanye OTA mencapai \texttt{CONFIRMED}, \kampanyeOtaRollback{} mencapai \texttt{ROLLED\_BACK}, dan \kampanyeOtaGagal{} mencapai \texttt{FAILED}.
+
+\IfFileExists{gbr/ota_timeline.pdf}{
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{gbr/ota_timeline.pdf}
+\caption[Diagram waktu kampanye OTA]{Diagram waktu transisi keadaan kampanye OTA. Sumber data: \texttt{dat/ota\_timeline.dat}; skrip: \texttt{gnuplot/ota\_timeline.gp}.}
+\end{figure}
+}{}
+
+\section{Pembandingan Antarperangkat (Uji Hipotesis)}
+\begin{itemize}[noitemsep]
+  \item \textbf{Hipotesis Nol ($H_0$):} Tidak terdapat perbedaan lokasi distribusi waktu inferensi antarperangkat yang menjalankan versi firmware sama.
+  \item \textbf{Hipotesis Alternatif ($H_1$):} Terdapat perbedaan lokasi distribusi waktu inferensi antarperangkat yang menjalankan versi firmware sama.
+  \item \textbf{Metode \& Asumsi:} Uji Mann-Whitney U dua sisi (non-parametrik, dengan koreksi Bonferroni untuk \jumlahPembandingan{} pembandingan) disertai ukuran efek \emph{rank-biserial} $r$ dan selang kepercayaan bootstrap 95\%. \emph{Keterbatasan asumsi:} deret waktu sensor berpotensi memiliki autokorelasi antarpengamatan sehingga kemandirian tidak sepenuhnya terpenuhi; hasil ditafsirkan bersama ukuran efek dan CI 95\%.
+  \item \textbf{Ringkasan Hasil:} \ringkasanUjiAntar{}.
+\end{itemize}
+
+\end{document}

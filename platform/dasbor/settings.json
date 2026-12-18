@@ -1,0 +1,12 @@
+{
+  "liveServer.settings.defaultBrowser": "chrome",
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.root": "/",
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "files.associations": {
+    "*.css": "css",
+    "*.js": "javascript",
+    "*.html": "html"
+  }
+}

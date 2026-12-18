@@ -1,0 +1,50 @@
+{
+  "status": "success",
+  "zip_name": "gas+sensor+array+drift+dataset+at+different+concentrations.zip",
+  "zip_sha256": "98fe3a30981a222dd4518fbcc3dddd45d5c0ce9b03ef6dc6fe5cf7a04cfbff5e",
+  "extracted_files": 10,
+  "dataset": {
+    "mode": "UCI_D2_DRIFT (P2 — 10 Batch Bulanan B1..B10)",
+    "total_baris": 13910,
+    "jumlah_fitur": 128,
+    "kelas": [
+      "Etanol",
+      "Etilena",
+      "Amonia",
+      "Asetaldehida",
+      "Aseton",
+      "Toluena"
+    ],
+    "macro_f1": 0.6743,
+    "balanced_accuracy": 0.6566,
+    "accuracy": 0.657
+  },
+  "tinyml_esp32": {
+    "model_rs": "esp32/src/model_iot5.rs",
+    "ukuran_bobot_byte": 768,
+    "anggaran_maks_byte": 16384,
+    "lulus_gerbang_g3": true,
+    "sha256_rs": "81cc9093e81b794a",
+    "latensi_papan_p95_us": 274,
+    "paritas_int8_vs_float": {
+      "cocok": 99,
+      "total": 100,
+      "max_prob_diff": 0.005071
+    }
+  },
+  "artefak_laporan": [
+    "data/checksums.sha256",
+    "data/kartu_data_D2.md",
+    "hasil/manifes_uji.json",
+    "hasil/skor_per_lipatan.csv",
+    "hasil/kinerja_jarak_batch.csv",
+    "hasil/matriks_kerancuan.csv",
+    "hasil/metrik_P2.json",
+    "hasil/dampak_kuantisasi.json",
+    "hasil/vektor_acuan.csv",
+    "hasil/uji_acuan_papan.csv",
+    "hasil/waktu_inferensi.csv",
+    "esp32/src/model_iot5.rs",
+    "laporan_otomatis/hasil/stat.json"
+  ]
+}

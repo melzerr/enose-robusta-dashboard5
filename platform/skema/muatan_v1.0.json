@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kontrak Muatan MQTT IoT5 v1.0",
+  "schema_version_allowed": ["1.0"],
+  "max_payload_bytes": 4096,
+  "allowed_device_id_regex": "^[a-z0-9-]+$",
+  "required_common": {
+    "schema_version": "string",
+    "device_id": "string",
+    "msg_id": "string",
+    "ts": "string",
+    "ts_sync": "boolean",
+    "uptime_ms": "integer",
+    "fw_version": "string",
+    "mode": "string",
+    "synthetic": "boolean"
+  },
+  "allowed_modes": ["replay", "live"],
+  "numeric_ranges": {
+    "latensi_inferensi_us": [0, 60000000],
+    "suhu_c": [-40.0, 125.0],
+    "kelembapan_rh": [0.0, 100.0]
+  },
+  "topics": {
+    "telemetry/inference": {
+      "required": ["model_id", "model_sha256", "tugas", "latensi_inferensi_us"]
+    },
+    "telemetry/raw": {
+      "required": ["kanal", "nilai_adc", "nilai_satuan"]
+    },
+    "telemetry/health": {
+      "required": ["heap_bebas_byte", "rssi_dbm", "slot_aktif"]
+    },
+    "event/alarm": {
+      "required": ["jenis", "tingkat", "nilai_pemicu", "ambang", "pesan"]
+    },
+    "state/online": {
+      "required": ["status", "alasan", "slot_aktif"]
+    },
+    "ota/status": {
+      "required": ["campaign_id", "state", "fw_version_berjalan", "slot_aktif"]
+    },
+    "ota/ack": {
+      "required": ["campaign_id", "seq", "diterima", "chunk_hash_cocok"]
+    }
+  }
+}

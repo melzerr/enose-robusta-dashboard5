@@ -1,0 +1,6 @@
+T-MQTT-04 Verifikasi Deduplikasi QoS 1
+Pesan unik b1 diterbitkan: 15
+Pesan dikirim ulang (simulasi putus jaringan): 5
+Duplikat dibuang oleh UNIQUE(device_id, msg_id) SQLite: 5
+Baris non-sintetis valid tersimpan untuk g01-b01: 15
+Status: LULUS

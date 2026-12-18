@@ -1,0 +1,1 @@
+﻿ea9fcce130b4adbfd1d546729dadbb39e23275917515e93482db7ea771ae4732  firmware/bin/firmware_iot5_v1.2.1.bin

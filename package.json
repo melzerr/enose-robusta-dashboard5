@@ -1,0 +1,9 @@
+{
+  "name": "iot5-gas-sensor-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Platform IoT Sensor Gas 5A & 5C — TinyML ESP32-S3, ThingsBoard OTA, & Dasbor Operasional D1-D6",
+  "engines": {
+    "node": ">=18.x"
+  }
+}

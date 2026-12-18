@@ -1,0 +1,26 @@
+{
+  "port": "COM6",
+  "acuan_count": 200,
+  "latensi_count": 2000,
+  "replay_count": 200,
+  "live_count": 12,
+  "ota_logs_count": {
+    "T-OTA-01": 10,
+    "T-OTA-02": 2,
+    "T-OTA-03": 4,
+    "T-OTA-04": 2,
+    "T-OTA-05": 2,
+    "T-OTA-06": 2,
+    "T-OTA-07": 2
+  },
+  "mqtt_v1_from_esp32": 22,
+  "ingestion_5c": {
+    "diterima": 46,
+    "ditolak": 0,
+    "duplikat": 0
+  },
+  "summary": {
+    "acuan": "@ACUAN_RINGKASAN,jumlah=100,selisih_maks=0.005071,selisih_rerata=0.001550,ambang=0.0200,beda_label_vs_python=1,cocok_label_asli=64,lulus=true",
+    "latensi": "@LATENSI_RINGKASAN,n=1000,cpu_mhz=240,cache=panas,median_us=274,p95_us=274,maks_us=325"
+  }
+}

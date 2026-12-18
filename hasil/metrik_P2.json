@@ -1,0 +1,484 @@
+{
+  "dataset": "D2",
+  "tugas": "P2",
+  "protokol": "leave-one-batch-out-maju-nested-cv",
+  "seed": 20262027,
+  "best_reg_l2": 0.01,
+  "ringkasan_cv_luar": {
+    "macro_f1_rerata": 0.777759,
+    "macro_f1_sd": 0.12925,
+    "balanced_acc_rerata": 0.841263,
+    "balanced_acc_sd": 0.084019,
+    "garis_dasar_f1_rerata": 0.682637,
+    "garis_dasar_f1_sd": 0.135507
+  },
+  "lipatan_cv": [
+    {
+      "lipatan": 1,
+      "batch_uji": 2,
+      "reg_l2_lingkar_dalam": 0.1,
+      "macro_f1": 0.671439,
+      "balanced_acc": 0.808725,
+      "f1_garis_dasar": 0.555412,
+      "kelas_absen": []
+    },
+    {
+      "lipatan": 2,
+      "batch_uji": 3,
+      "reg_l2_lingkar_dalam": 0.01,
+      "macro_f1": 0.758573,
+      "balanced_acc": 0.806419,
+      "f1_garis_dasar": 0.912113,
+      "kelas_absen": [
+        5
+      ]
+    },
+    {
+      "lipatan": 3,
+      "batch_uji": 4,
+      "reg_l2_lingkar_dalam": 1.0,
+      "macro_f1": 0.686527,
+      "balanced_acc": 0.762708,
+      "f1_garis_dasar": 0.686527,
+      "kelas_absen": [
+        5
+      ]
+    },
+    {
+      "lipatan": 4,
+      "batch_uji": 5,
+      "reg_l2_lingkar_dalam": 0.01,
+      "macro_f1": 0.982104,
+      "balanced_acc": 0.980476,
+      "f1_garis_dasar": 0.750819,
+      "kelas_absen": [
+        5
+      ]
+    },
+    {
+      "lipatan": 5,
+      "batch_uji": 6,
+      "reg_l2_lingkar_dalam": 0.01,
+      "macro_f1": 0.679793,
+      "balanced_acc": 0.783596,
+      "f1_garis_dasar": 0.556056,
+      "kelas_absen": []
+    },
+    {
+      "lipatan": 6,
+      "batch_uji": 7,
+      "reg_l2_lingkar_dalam": 0.01,
+      "macro_f1": 0.888117,
+      "balanced_acc": 0.905657,
+      "f1_garis_dasar": 0.634896,
+      "kelas_absen": []
+    }
+  ],
+  "uji_akhir_B8_B10": {
+    "macro_f1": 0.674317017721091,
+    "balanced_accuracy": 0.6566126715062707,
+    "accuracy": 0.6569660861594867,
+    "macro_precision": 0.7262378246429936,
+    "kelas_absen": [],
+    "per_kelas": {
+      "etanol": {
+        "dukungan": 691,
+        "presisi": 0.735471,
+        "recall": 0.531114,
+        "f1": 0.616807
+      },
+      "etilena": {
+        "dukungan": 685,
+        "presisi": 0.994197,
+        "recall": 0.750365,
+        "f1": 0.855241
+      },
+      "amonia": {
+        "dukungan": 740,
+        "presisi": 0.998261,
+        "recall": 0.775676,
+        "f1": 0.873004
+      },
+      "asetaldehida": {
+        "dukungan": 708,
+        "presisi": 0.410633,
+        "recall": 0.512712,
+        "f1": 0.45603
+      },
+      "aseton": {
+        "dukungan": 821,
+        "presisi": 0.786585,
+        "recall": 0.628502,
+        "f1": 0.698714
+      },
+      "toluena": {
+        "dukungan": 719,
+        "presisi": 0.432279,
+        "recall": 0.741307,
+        "f1": 0.546107
+      }
+    },
+    "confusion_matrix": [
+      [
+        367,
+        0,
+        0,
+        205,
+        23,
+        96
+      ],
+      [
+        13,
+        514,
+        1,
+        84,
+        64,
+        9
+      ],
+      [
+        0,
+        3,
+        574,
+        37,
+        52,
+        74
+      ],
+      [
+        61,
+        0,
+        0,
+        363,
+        0,
+        284
+      ],
+      [
+        57,
+        0,
+        0,
+        11,
+        516,
+        237
+      ],
+      [
+        1,
+        0,
+        0,
+        184,
+        1,
+        533
+      ]
+    ]
+  },
+  "garis_dasar_B8_B10": {
+    "reg_l2": 1.0,
+    "macro_f1": 0.425035,
+    "balanced_accuracy": 0.431418,
+    "accuracy": 0.434464
+  },
+  "uji_per_batch": {
+    "B8": {
+      "macro_f1": 0.7481826389704289,
+      "balanced_accuracy": 0.8229895104895105,
+      "accuracy": 0.6598639455782312,
+      "macro_precision": 0.8049311811811811,
+      "kelas_absen": [],
+      "per_kelas": {
+        "etanol": {
+          "dukungan": 30,
+          "presisi": 0.9375,
+          "recall": 1.0,
+          "f1": 0.967742
+        },
+        "etilena": {
+          "dukungan": 30,
+          "presisi": 1.0,
+          "recall": 0.866667,
+          "f1": 0.928571
+        },
+        "amonia": {
+          "dukungan": 40,
+          "presisi": 1.0,
+          "recall": 0.675,
+          "f1": 0.80597
+        },
+        "asetaldehida": {
+          "dukungan": 33,
+          "presisi": 0.864865,
+          "recall": 0.969697,
+          "f1": 0.914286
+        },
+        "aseton": {
+          "dukungan": 143,
+          "presisi": 0.847222,
+          "recall": 0.426573,
+          "f1": 0.567442
+        },
+        "toluena": {
+          "dukungan": 18,
+          "presisi": 0.18,
+          "recall": 1.0,
+          "f1": 0.305085
+        }
+      },
+      "confusion_matrix": [
+        [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          26,
+          0,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          27,
+          0,
+          9,
+          4
+        ],
+        [
+          1,
+          0,
+          0,
+          32,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          3,
+          61,
+          78
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ]
+      ]
+    },
+    "B9": {
+      "macro_f1": 0.6659524283186112,
+      "balanced_accuracy": 0.690868833415498,
+      "accuracy": 0.6702127659574468,
+      "macro_precision": 0.731295192002996,
+      "kelas_absen": [],
+      "per_kelas": {
+        "etanol": {
+          "dukungan": 61,
+          "presisi": 0.982759,
+          "recall": 0.934426,
+          "f1": 0.957983
+        },
+        "etilena": {
+          "dukungan": 55,
+          "presisi": 1.0,
+          "recall": 0.509091,
+          "f1": 0.674699
+        },
+        "amonia": {
+          "dukungan": 100,
+          "presisi": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "asetaldehida": {
+          "dukungan": 75,
+          "presisi": 0.352381,
+          "recall": 0.986667,
+          "f1": 0.519298
+        },
+        "aseton": {
+          "dukungan": 78,
+          "presisi": 1.0,
+          "recall": 0.705128,
+          "f1": 0.827068
+        },
+        "toluena": {
+          "dukungan": 101,
+          "presisi": 0.052632,
+          "recall": 0.009901,
+          "f1": 0.016667
+        }
+      },
+      "confusion_matrix": [
+        [
+          57,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          28,
+          0,
+          27,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          74,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          55,
+          17
+        ],
+        [
+          1,
+          0,
+          0,
+          99,
+          0,
+          1
+        ]
+      ]
+    },
+    "B10": {
+      "macro_f1": 0.6662355309478565,
+      "balanced_accuracy": 0.6549999999999999,
+      "accuracy": 0.655,
+      "macro_precision": 0.7161471113416153,
+      "kelas_absen": [],
+      "per_kelas": {
+        "etanol": {
+          "dukungan": 600,
+          "presisi": 0.684597,
+          "recall": 0.466667,
+          "f1": 0.555005
+        },
+        "etilena": {
+          "dukungan": 600,
+          "presisi": 0.993521,
+          "recall": 0.766667,
+          "f1": 0.865475
+        },
+        "amonia": {
+          "dukungan": 600,
+          "presisi": 0.997768,
+          "recall": 0.745,
+          "f1": 0.853053
+        },
+        "asetaldehida": {
+          "dukungan": 600,
+          "presisi": 0.403454,
+          "recall": 0.428333,
+          "f1": 0.415521
+        },
+        "aseton": {
+          "dukungan": 600,
+          "presisi": 0.756144,
+          "recall": 0.666667,
+          "f1": 0.708592
+        },
+        "toluena": {
+          "dukungan": 600,
+          "presisi": 0.4614,
+          "recall": 0.856667,
+          "f1": 0.599767
+        }
+      },
+      "confusion_matrix": [
+        [
+          280,
+          0,
+          0,
+          201,
+          23,
+          96
+        ],
+        [
+          13,
+          460,
+          1,
+          55,
+          62,
+          9
+        ],
+        [
+          0,
+          3,
+          447,
+          37,
+          43,
+          70
+        ],
+        [
+          60,
+          0,
+          0,
+          257,
+          0,
+          283
+        ],
+        [
+          56,
+          0,
+          0,
+          2,
+          400,
+          142
+        ],
+        [
+          0,
+          0,
+          0,
+          85,
+          1,
+          514
+        ]
+      ]
+    }
+  },
+  "dampak_kuantisasi": {
+    "python_f32": {
+      "macro_f1": 0.674317,
+      "balanced_accuracy": 0.656613,
+      "accuracy": 0.656966,
+      "ukuran_bobot_byte": 3072
+    },
+    "simulasi_int8": {
+      "macro_f1": 0.671427,
+      "balanced_accuracy": 0.653445,
+      "accuracy": 0.653987,
+      "ukuran_bobot_byte": 768,
+      "bobot_skala": 0.006480787880718708,
+      "selisih_keluaran_maks": 0.019118,
+      "selisih_keluaran_rerata": 0.00064,
+      "jumlah_beda_label_uji": 25,
+      "total_uji": 4364
+    }
+  }
+}

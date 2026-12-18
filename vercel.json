@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "outputDirectory": "platform/dasbor",
+  "functions": {
+    "api/platform.js": {
+      "includeFiles": "{hasil/**,dok/matriks_pengujian.md,dok/gnuplot/**,dok/dat/**,laporan_otomatis/dat/**,laporan_otomatis/gnuplot/**,laporan_otomatis/hasil/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/cloud", "destination": "/api/cloud.js" },
+    { "source": "/api/history", "destination": "/api/history.js" },
+    { "source": "/api/platform/d1-d6", "destination": "/api/platform.js?route=d1-d6" },
+    { "source": "/api/platform/all-results", "destination": "/api/platform.js?route=all-results" },
+    { "source": "/api/ml/latest", "destination": "/api/platform.js?route=ml-latest" }
+  ]
+}

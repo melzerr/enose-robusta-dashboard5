@@ -1,0 +1,150 @@
+{
+  "versi_pembangkit": "iot5-5c-report-1.0",
+  "periode_awal": "2026-12-18T00:00:00Z",
+  "periode_akhir": "2026-12-18T23:59:59Z",
+  "jumlah_perangkat": 3,
+  "baris_dipakai": 30,
+  "baris_dikecualikan": 2,
+  "kelompok_1_kesehatan_penerimaan": {
+    "pesan_diterima": 41,
+    "pesan_ditolak": 5,
+    "pesan_duplikat": 5,
+    "laju_penolakan_proporsi": 0.098039,
+    "laju_penolakan_persen": 9.8,
+    "alasan_penolakan": {
+      "id_tidak_cocok": 1,
+      "json_tidak_sah": 1,
+      "medan_hilang:mode": 1,
+      "terlalu_besar": 1,
+      "versi_tidak_dikenal": 1
+    },
+    "per_perangkat": {
+      "g01-b01": {
+        "diterima": 20,
+        "ditolak": 5,
+        "duplikat": 5
+      },
+      "g01-b02": {
+        "diterima": 19,
+        "ditolak": 0,
+        "duplikat": 0
+      },
+      "g01-b03": {
+        "diterima": 2,
+        "ditolak": 0,
+        "duplikat": 0
+      }
+    },
+    "per_jam": {
+      "2026-12-18T02": {
+        "diterima": 41,
+        "ditolak": 5,
+        "duplikat": 5
+      }
+    }
+  },
+  "kelompok_2_ketersediaan_perangkat": {
+    "g01-b01": {
+      "proporsi_daring": 1.0,
+      "jumlah_episode_luring": 0,
+      "total_detik_luring": 0.0
+    },
+    "g01-b02": {
+      "proporsi_daring": 0.666667,
+      "jumlah_episode_luring": 1,
+      "total_detik_luring": 60.0
+    },
+    "g01-b03": {
+      "proporsi_daring": 0.0,
+      "jumlah_episode_luring": 1,
+      "total_detik_luring": 60.0
+    }
+  },
+  "kelompok_3_sebaran_hasil_inferensi": {
+    "global": {
+      "aseton": 8,
+      "etanol": 22
+    },
+    "per_perangkat": {
+      "g01-b01": {
+        "etanol": 15
+      },
+      "g01-b02": {
+        "aseton": 8,
+        "etanol": 7
+      }
+    }
+  },
+  "kelompok_4_kelatenan_ujung_ke_ujung_ms": {
+    "median": 155.0,
+    "p95": 187.75,
+    "maksimum": 190.0
+  },
+  "kelompok_5_kampanye_ota": {
+    "total_berhasil": 1,
+    "total_rollback": 1,
+    "total_gagal": 0,
+    "per_kampanye": {
+      "ota-01": {
+        "jumlah_sasaran": 1,
+        "berhasil": 1,
+        "gagal": 0,
+        "rollback": 0
+      },
+      "ota-02": {
+        "jumlah_sasaran": 1,
+        "berhasil": 0,
+        "gagal": 0,
+        "rollback": 1
+      },
+      "ota-03": {
+        "jumlah_sasaran": 1,
+        "berhasil": 0,
+        "gagal": 0,
+        "rollback": 0
+      }
+    },
+    "lama_rerata_per_keadaan_s": {
+      "DOWNLOADING": 45.0,
+      "SELF_TEST": 30.0
+    }
+  },
+  "kelompok_6_pembandingan_antarperangkat": {
+    "h0": "Tidak terdapat perbedaan lokasi distribusi waktu inferensi antarperangkat yang menjalankan versi firmware sama.",
+    "h1": "Terdapat perbedaan lokasi distribusi waktu inferensi antarperangkat yang menjalankan versi firmware sama.",
+    "metode": "Mann-Whitney U dua sisi dengan koreksi Bonferroni, ukuran efek rank-biserial r, dan bootstrap CI 95% (400 resampling, seed=20262027).",
+    "asumsi_dan_keterbatasan": "Uji non-parametrik tidak mensyaratkan normalitas, namun mengasumsikan kemandirian antarpengamatan; deret waktu sensor berpotensi memiliki autokorelasi sehingga nilai p ditafsirkan secara hati-hati bersama ukuran efek dan CI 95%.",
+    "jumlah_pembandingan": 1,
+    "status": "DIJALANKAN",
+    "hasil_pasangan": [
+      {
+        "fw_version": "1.2.1",
+        "perangkat": [
+          "g01-b01",
+          "g01-b02"
+        ],
+        "n": [
+          15,
+          15
+        ],
+        "nilai_p": 2.3e-05,
+        "ukuran_efek_rank_biserial": 0.911111,
+        "ci95_ukuran_efek": [
+          0.76,
+          1.0
+        ],
+        "nilai_p_bonferroni": 2.3e-05
+      }
+    ]
+  },
+  "pesan_diterima": 41,
+  "pesan_ditolak": 5,
+  "pesan_duplikat": 5,
+  "laju_penolakan_persen": 9.8,
+  "latensi_median_ms": 155.0,
+  "latensi_p95_ms": 187.75,
+  "latensi_maks_ms": 190.0,
+  "kampanye_ota_berhasil": 1,
+  "kampanye_ota_rollback": 1,
+  "kampanye_ota_gagal": 0
+}

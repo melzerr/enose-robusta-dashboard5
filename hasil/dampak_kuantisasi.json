@@ -1,0 +1,19 @@
+{
+  "python_f32": {
+    "macro_f1": 0.674317,
+    "balanced_accuracy": 0.656613,
+    "accuracy": 0.656966,
+    "ukuran_bobot_byte": 3072
+  },
+  "simulasi_int8": {
+    "macro_f1": 0.671427,
+    "balanced_accuracy": 0.653445,
+    "accuracy": 0.653987,
+    "ukuran_bobot_byte": 768,
+    "bobot_skala": 0.006480787880718708,
+    "selisih_keluaran_maks": 0.019118,
+    "selisih_keluaran_rerata": 0.00064,
+    "jumlah_beda_label_uji": 25,
+    "total_uji": 4364
+  }
+}

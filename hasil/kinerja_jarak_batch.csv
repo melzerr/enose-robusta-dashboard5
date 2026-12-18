@@ -1,0 +1,4 @@
+batch_uji,jarak_batch_dari_B7,bulan_batch,jarak_bulan,jumlah_sampel,macro_f1,balanced_acc,accuracy
+B8,1,22-23,+1.5 bln,294,0.748183,0.82299,0.659864
+B9,2,"24,30",+6.0 bln,470,0.665952,0.690869,0.670213
+B10,3,36,+15.0 bln,3600,0.666236,0.655,0.655
