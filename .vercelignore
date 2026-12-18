@@ -1,0 +1,34 @@
+# Ignore Rust backend, ESP32 firmware, raw datasets, and heavy non-web artifacts on Vercel
+Cargo.toml
+Cargo.lock
+backend/
+esp32/
+esp32_no_std/
+firmware/
+DATASET RADI/
+data/
+src/
+tools/
+scripts/
+kontrak/
+platform/broker/
+platform/basisdata/
+platform/ingestion/
+platform/ota_server/
+platform/skema/
+platform/dasbor/server.py
+dok/arsip/
+dok/laporan.tex
+dok/referensi.bib
+dok/catatan_kalibrasi.md
+laporan_otomatis/tools/
+laporan_otomatis/query/
+laporan_otomatis/templat/
+laporan_otomatis/jalankan.*
+requirements.txt
+.env*
+*.bat
+*.pdf
+*.bin
+*.zip
+*.db

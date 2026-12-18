@@ -1,0 +1,58 @@
+# Rust build artifacts & root workspace manifest (hindari deteksi Rust di root Vercel; gunakan backend/Cargo.toml)
+target/
+**/target/
+/Cargo.toml
+/Cargo.lock
+
+# Executables & Binaries
+*.exe
+**/*.exe
+*.pdb
+**/*.pdb
+
+# Environment variables & secrets (Bagian 17.1 & Tabel F.2 — WAJIB diabaikan!)
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.contoh
+!.env.example
+*.pem
+*.key
+*.crt
+konfigurasi.local.yaml
+platform/broker/passwd
+platform/broker/data/
+
+# Large Datasets, Runtime DBs, & Backup Archives
+DATASET RADI/
+data/raw/
+data/uploads/
+esp32_legacy_backup/
+*.zip
+*.tar.gz
+*.db
+*.db-wal
+*.db-shm
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# IDE and Editor files
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+
+# Logs (kecuali bukti uji resmi Lampiran C di hasil/)
+*.log
+**/*.log
+!hasil/ota_status_*.log
+!hasil/bukti_dedup.log
+dataset/logs/
+
+# OS specific files
+Thumbs.db
+.DS_Store

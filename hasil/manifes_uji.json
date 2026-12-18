@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "dataset": "D2",
+  "dataset_doi": "10.24432/C5MK6M",
+  "protokol": "leave-one-batch-out-maju",
+  "batch_latih": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "batch_uji": [
+    8,
+    9,
+    10
+  ],
+  "jumlah_baris_latih": 9546,
+  "jumlah_baris_uji": 4364,
+  "seed": 20262027,
+  "dibekukan_pada": "2026-12-18T02:24:19Z",
+  "catatan": "Jumlah baris berasal dari hitungan langsung berkas batch1.dat..batch10.dat, bukan dikutip dari laman."
+}
