@@ -11,6 +11,7 @@
     { "source": "/api/history", "destination": "/api/history.js" },
     { "source": "/api/platform/d1-d6", "destination": "/api/platform.js?route=d1-d6" },
     { "source": "/api/platform/all-results", "destination": "/api/platform.js?route=all-results" },
+    { "source": "/api/platform/run-ingestion-test", "destination": "/api/platform.js?route=run-ingestion-test" },
     { "source": "/api/ml/latest", "destination": "/api/platform.js?route=ml-latest" }
   ]
 }

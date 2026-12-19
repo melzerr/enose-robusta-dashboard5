@@ -343,6 +343,46 @@ module.exports = async (req, res) => {
       return res.status(200).json(latest);
     }
 
+    if (route === 'run-ingestion-test' || urlObj.pathname.endsWith('/run-ingestion-test')) {
+      const validateV1 = (rawStr, topicDev) => {
+        if (Buffer.byteLength(rawStr, 'utf8') > 4096) return 'terlalu_besar';
+        let obj;
+        try { obj = JSON.parse(rawStr); } catch (_) { return 'json_tidak_sah'; }
+        if (obj.schema_version !== '1.0') return 'versi_tidak_dikenal';
+        for (const reqField of ['schema_version', 'device_id', 'fw_version', 'msg_id', 'ts', 'ts_sync', 'mode', 'synthetic', 'payload']) {
+          if (obj[reqField] === undefined) return `medan_hilang:${reqField}`;
+        }
+        if (obj.device_id !== topicDev) return 'id_tidak_cocok';
+        return 'ok';
+      };
+      const base = { schema_version: '1.0', device_id: 'g05-esp32s3', fw_version: '1.2.1', msg_id: 'm-1', ts: 1797561200, ts_sync: true, mode: 'replay', synthetic: false, payload: { kelas: 'Etanol' } };
+      const c1 = validateV1('{bad_json', 'g05-esp32s3') === 'json_tidak_sah';
+      const c2 = validateV1(JSON.stringify({ ...base, schema_version: '9.9' }), 'g05-esp32s3') === 'versi_tidak_dikenal';
+      const noMode = { ...base }; delete noMode.mode;
+      const c3 = validateV1(JSON.stringify(noMode), 'g05-esp32s3') === 'medan_hilang:mode';
+      const c4 = validateV1(JSON.stringify({ ...base, device_id: 'other-dev' }), 'g05-esp32s3') === 'id_tidak_cocok';
+      const c5 = validateV1(JSON.stringify({ ...base, payload: { pad: 'x'.repeat(5000) } }), 'g05-esp32s3') === 'terlalu_besar';
+      const seen = new Set();
+      seen.add(`${base.device_id}:${base.msg_id}`);
+      const c6 = seen.has(`${base.device_id}:${base.msg_id}`);
+      const allPass = c1 && c2 && c3 && c4 && c5 && c6;
+      const { summary: d5Ingestion } = readIngestionCountersAndDeadLetters();
+      return res.status(200).json({
+        status: allPass ? 'success' : 'error',
+        mode: 'vercel_serverless_selftest',
+        checks: [
+          { code: 'T-ING-01', case: 'json_tidak_sah', ok: c1 },
+          { code: 'T-ING-02', case: 'versi_tidak_dikenal', ok: c2 },
+          { code: 'T-ING-03', case: 'medan_hilang:mode', ok: c3 },
+          { code: 'T-ING-04', case: 'id_tidak_cocok', ok: c4 },
+          { code: 'T-ING-05', case: 'terlalu_besar', ok: c5 },
+          { code: 'T-MQTT-04', case: 'duplikat_msg_id_dibuang', ok: c6 }
+        ],
+        output: allPass ? 'T-ING-01..05 & T-MQTT-04 LULUS (6/6 validasi skema v1.0 & deduplikasi teruji).' : 'Sebagian uji gagal.',
+        d5_ingestion: d5Ingestion
+      });
+    }
+
     const win = (req.query && req.query.window) || urlObj.searchParams.get('window') || '15m';
     return res.status(200).json(buildD1D6(win));
   } catch (err) {

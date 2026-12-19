@@ -6339,6 +6339,20 @@ function showToast(message, type = 'info') {
       return;
     }
 
+    const isLocalHost = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+    if (!isLocalHost) {
+      if (statusText) {
+        statusText.style.color = '#38bdf8';
+        statusText.textContent = 'ℹ️ Pelatihan ulang ZIP Python hanya berjalan di backend lokal (http://127.0.0.1:3000) karena batas payload Vercel 4,5 MB. Menampilkan hasil UCI D2 terverifikasi.';
+      }
+      showToast('Mode Cloud Vercel: gunakan backend lokal (localhost:3000) untuk melatih ulang file ZIP baru.', 'info');
+      fetch(`${getApiBase()}/api/ml/latest`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d && d.status === 'success') renderMlResult(d); })
+        .catch(() => null);
+      return;
+    }
+
     btnUpload.disabled = true;
     btnUpload.textContent = '⏳ Mengunggah, Unzip & Melatih...';
     if (statusText) {
@@ -6352,6 +6366,10 @@ function showToast(message, type = 'info') {
         headers: { 'Content-Type': 'application/zip' },
         body: file,
       });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        throw new Error('Endpoint pelatihan ZIP hanya tersedia di backend lokal (http://127.0.0.1:3000).');
+      }
       const data = await res.json();
       if (!res.ok || data.status !== 'success') {
         throw new Error(data.message || 'Gagal melatih dataset dari ZIP');
