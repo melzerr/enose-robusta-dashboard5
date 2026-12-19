@@ -948,7 +948,7 @@ def jalankan_pipa_zip(zip_path: Path, seed: int = 20262027) -> dict:
         ]
         if batch_dats:
             buat_kartu_data("D2", extract_dir, ROOT / "data" / "kartu_data_D2.md", ROOT / "data" / "checksums.sha256")
-            jalankan_p2_d2(extract_dir, out_dir, seed=seed, hanya_manifes=False)
+            jalankan_p2_d2(extract_dir, out_dir, ROOT, seed=seed, hanya_manifes=False)
             subprocess.run(
                 [
                     sys.executable,
