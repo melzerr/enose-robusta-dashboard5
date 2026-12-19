@@ -213,6 +213,7 @@ def _pilih_reg_lingkar_dalam(
     kandidat_reg: list[float],
     num_classes: int,
     seed: int,
+    fold_cache: dict | None = None,
 ) -> float:
     """Lingkar dalam Nested CV (Gambar 6.2): pilih reg_l2 HANYA memakai batch <= max_train_batch."""
     inner_targets = list(range(2, max_train_batch + 1))
@@ -221,15 +222,24 @@ def _pilih_reg_lingkar_dalam(
 
     skor_reg = {r: [] for r in kandidat_reg}
     for inner_b in inner_targets:
-        in_tr = batches < inner_b
-        in_va = batches == inner_b
-        sc = FoldStandardScaler().fit_train(X[in_tr])
-        Xtr_s = sc.transform(X[in_tr])
-        Xva_s = sc.transform(X[in_va])
+        Xtr_s = Xva_s = None
+        in_tr = in_va = None
         for r in kandidat_reg:
-            W, b = fit_logistic_l2(Xtr_s, y[in_tr], num_classes, reg_l2=r, seed=seed)
-            pred, _ = predict_linear(Xva_s, W, b)
-            m = hitung_metrik_klasifikasi(y[in_va], pred, num_classes)
+            key = (inner_b, r)
+            if fold_cache is not None and key in fold_cache:
+                m = fold_cache[key]
+            else:
+                if Xtr_s is None:
+                    in_tr = batches < inner_b
+                    in_va = batches == inner_b
+                    sc = FoldStandardScaler().fit_train(X[in_tr])
+                    Xtr_s = sc.transform(X[in_tr])
+                    Xva_s = sc.transform(X[in_va])
+                W, b = fit_logistic_l2(Xtr_s, y[in_tr], num_classes, reg_l2=r, seed=seed)
+                pred, _ = predict_linear(Xva_s, W, b)
+                m = hitung_metrik_klasifikasi(y[in_va], pred, num_classes)
+                if fold_cache is not None:
+                    fold_cache[key] = m
             skor_reg[r].append(m["macro_f1"])
 
     return max(kandidat_reg, key=lambda r: float(np.mean(skor_reg[r])))
@@ -243,6 +253,7 @@ def _jalankan_inti_p2(X: np.ndarray, y: np.ndarray, batches: np.ndarray, seed: i
     mask_tr = np.isin(batches, batch_latih)
     mask_te = np.isin(batches, batch_uji)
     kandidat_reg = [0.01, 0.1, 1.0, 5.0]
+    fold_cache: dict = {}
 
     # LINGKAR LUAR (Gambar 6.2): target_b = 2..7; hiperparameter dipilih di lingkar dalam saja!
     lipatan_rows = []
@@ -252,7 +263,8 @@ def _jalankan_inti_p2(X: np.ndarray, y: np.ndarray, batches: np.ndarray, seed: i
 
         # Pilih reg_l2 di lingkar dalam (tanpa pernah menyentuh target_b)
         reg_terpilih = _pilih_reg_lingkar_dalam(
-            X, y, batches, max_train_batch=target_b - 1, kandidat_reg=kandidat_reg, num_classes=num_classes, seed=seed
+            X, y, batches, max_train_batch=target_b - 1, kandidat_reg=kandidat_reg,
+            num_classes=num_classes, seed=seed, fold_cache=fold_cache
         )
 
         # Penskalaan hanya pada lipatan latih luar (T-VAL-03)
@@ -261,14 +273,22 @@ def _jalankan_inti_p2(X: np.ndarray, y: np.ndarray, batches: np.ndarray, seed: i
         Xva_s = scaler.transform(X[va_idx])
 
         # Garis dasar: regresi logistik reg_l2 = 1.0
-        Wb, bb = fit_logistic_l2(Xtr_s, y[tr_idx], num_classes, reg_l2=1.0, seed=seed)
-        pred_b, _ = predict_linear(Xva_s, Wb, bb)
-        m_base = hitung_metrik_klasifikasi(y[va_idx], pred_b, num_classes)
+        if (target_b, 1.0) in fold_cache:
+            m_base = fold_cache[(target_b, 1.0)]
+        else:
+            Wb, bb = fit_logistic_l2(Xtr_s, y[tr_idx], num_classes, reg_l2=1.0, seed=seed)
+            pred_b, _ = predict_linear(Xva_s, Wb, bb)
+            m_base = hitung_metrik_klasifikasi(y[va_idx], pred_b, num_classes)
+            fold_cache[(target_b, 1.0)] = m_base
 
         # Model utama dengan reg_l2 hasil lingkar dalam
-        W_out, b_out = fit_logistic_l2(Xtr_s, y[tr_idx], num_classes, reg_l2=reg_terpilih, seed=seed)
-        pred_out, _ = predict_linear(Xva_s, W_out, b_out)
-        m_out = hitung_metrik_klasifikasi(y[va_idx], pred_out, num_classes)
+        if (target_b, reg_terpilih) in fold_cache:
+            m_out = fold_cache[(target_b, reg_terpilih)]
+        else:
+            W_out, b_out = fit_logistic_l2(Xtr_s, y[tr_idx], num_classes, reg_l2=reg_terpilih, seed=seed)
+            pred_out, _ = predict_linear(Xva_s, W_out, b_out)
+            m_out = hitung_metrik_klasifikasi(y[va_idx], pred_out, num_classes)
+            fold_cache[(target_b, reg_terpilih)] = m_out
 
         lipatan_rows.append({
             "lipatan": target_b - 1,
@@ -282,7 +302,8 @@ def _jalankan_inti_p2(X: np.ndarray, y: np.ndarray, batches: np.ndarray, seed: i
 
     # Pemilihan reg_l2 akhir hanya dari lingkar dalam seluruh B1..B7 (tidak melihat B8..B10!)
     best_reg_final = _pilih_reg_lingkar_dalam(
-        X, y, batches, max_train_batch=7, kandidat_reg=kandidat_reg, num_classes=num_classes, seed=seed
+        X, y, batches, max_train_batch=7, kandidat_reg=kandidat_reg,
+        num_classes=num_classes, seed=seed, fold_cache=fold_cache
     )
 
     # Latih final pada B1..B7 dan evaluasi pada himpunan uji beku B8..B10

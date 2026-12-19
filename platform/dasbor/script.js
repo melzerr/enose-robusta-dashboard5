@@ -6461,6 +6461,14 @@ function showToast(message, type = 'info') {
 
     btnUpload.disabled = true;
     btnUpload.textContent = '⏳ Mengunggah, Unzip & Melatih...';
+    const startTrainMs = Date.now();
+    const trainTicker = setInterval(() => {
+      const sec = Math.floor((Date.now() - startTrainMs) / 1000);
+      if (statusText) {
+        statusText.style.color = '#fbbf24';
+        statusText.textContent = `⏳ Melatih Nested CV & ekspor int8: ${file.name} (${(file.size / 1024).toFixed(1)} KB) • ${sec} dtk...`;
+      }
+    }, 1000);
     if (statusText) {
       statusText.style.color = '#fbbf24';
       statusText.textContent = `⏳ Memproses ${file.name} (${(file.size / 1024).toFixed(1)} KB)...`;
@@ -6490,6 +6498,7 @@ function showToast(message, type = 'info') {
       }
       showToast(`Gagal proses ZIP: ${err.message}`, 'error');
     } finally {
+      clearInterval(trainTicker);
       btnUpload.disabled = false;
       btnUpload.textContent = '🚀 Unzip, Latih & Ekspor TinyML ESP32';
     }
