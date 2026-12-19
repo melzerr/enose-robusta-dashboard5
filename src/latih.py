@@ -129,7 +129,12 @@ def hitung_metrik_klasifikasi(y_true: np.ndarray, y_pred: np.ndarray, num_classe
         pr = tp / (tp + fp) if (tp + fp) > 0 else 0.0
         rc = tp / (tp + fn) if (tp + fn) > 0 else 0.0
         f1 = (2 * pr * rc / (pr + rc)) if (pr + rc) > 0 else 0.0
-        per_kelas[D2_CLASS_LABELS[c]] = {
+        nama_kelas = (
+            D2_CLASS_LABELS[c]
+            if (num_classes == len(D2_CLASS_LABELS) and c < len(D2_CLASS_LABELS))
+            else f"Kelas_{c}"
+        )
+        per_kelas[nama_kelas] = {
             "dukungan": int(cm[c, :].sum()),
             "presisi": round(pr, 6),
             "recall": round(rc, 6),
