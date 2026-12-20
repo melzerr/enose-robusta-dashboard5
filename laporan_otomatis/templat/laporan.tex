@@ -1,89 +1,431 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{mathptmx}
 \usepackage[scaled=0.90]{helvet}
 \usepackage{courier}
-\usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{amsmath,graphicx,booktabs,tabularx,longtable}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,longtable,array,multirow}
 \usepackage[table]{xcolor}
-\usepackage{caption,enumitem}
+\usepackage{caption,enumitem,fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\usepackage{url}
 
-% Seluruh angka berasal dari nilai.tex hasil bangkitan (atau nilai_contoh.tex untuk uji tata letak)
-\IfFileExists{nilai.tex}{\input{nilai}}{\input{templat/nilai_contoh}}
+% Seluruh angka statistik wajib berasal dari nilai.tex hasil bangkitan otomatis (T-REP-01, T-SEC-01)
+\IfFileExists{nilai.tex}{\input{nilai.tex}}{\IfFileExists{nilai_contoh.tex}{\input{nilai_contoh.tex}}{\input{templat/nilai_contoh.tex}}}
 
-\title{Laporan Statistik Otomatis Platform IoT Sensor Gas\\
-\large Mata Kuliah Teknologi IoT --- Kelas 5C (Institut Teknologi Sepuluh Nopember)}
-\author{Sistem Pelaporan Otomatis Platform 5C}
-\date{\waktuBangkit{}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Teknologi IoT -- Kelas 5C}
+\rhead{\small Laporan Akhir Platform \& Statistik Otomatis}
+\cfoot{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
 
 \begin{document}
-\maketitle
 
-\section*{Metadata Laporan}
-\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+% =========================================================================
+% HALAMAN SAMPUL RESMI VOKASI ITS (SESUAI TEMPLAT LAPORAN KELAS 5C)
+% =========================================================================
+\begin{titlepage}
+\centering
+\vspace*{0.4cm}
+{\Large \textbf{LAPORAN AKHIR PENUGASAN}}\\[0.25em]
+{\Large \textbf{MATA KULIAH TEKNOLOGI IOT}}\\[1.1cm]
+
+{\large \textbf{Platform IoT, Keamanan Broker MQTT, Layanan \emph{Ingestion}, Dasbor Operasional D1--D6, Server OTA, dan Pelaporan Statistik Otomatis Sistem Sensor Gas}}\\[0.5em]
+{\normalsize \textbf{Kelas 5C --- Sisi Platform, Cloud, Basis Data, dan Otomasi Pelaporan}}\\[1.3cm]
+
+\IfFileExists{gbr/logo_its.png}{%
+  \includegraphics[width=4.4cm]{gbr/logo_its.png}\\[1.3cm]
+}{\vspace{4.2cm}}
+
+{\normalsize \textbf{Disusun oleh:}}\\[0.35em]
+{\large \textbf{Kelompok 4 --- Kolaborasi Platform Kelas 5C}}\\[0.35em]
+{\normalsize Sistem Terintegrasi bersama Perangkat Tepi Kelas 5A (\texttt{g05-esp32s3})}\\[1.1cm]
+
+{\normalsize \textbf{Dosen Pengampu:}}\\[0.25em]
+{\normalsize Ahmad Radhy, S.Si., M.Si.}\\[1.5cm]
+
+\vfill
+{\normalsize \textbf{PROGRAM STUDI D4 TEKNOLOGI REKAYASA INSTRUMENTASI}}\\[0.2em]
+{\normalsize \textbf{DEPARTEMEN TEKNIK INSTRUMENTASI}}\\[0.2em]
+{\normalsize \textbf{FAKULTAS VOKASI}}\\[0.2em]
+{\normalsize \textbf{INSTITUT TEKNOLOGI SEPULUH NOPEMBER}}\\[0.2em]
+{\normalsize \textbf{SURABAYA}}\\[0.2em]
+{\normalsize \textbf{2026}}
+\end{titlepage}
+
+% =========================================================================
+% HALAMAN DEPAN (PENOMORAN ROMAWI)
+% =========================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoftables
+\listoffigures
+\newpage
+
+\pagenumbering{arabic}
+
+% =========================================================================
+\section{Ringkasan}
+% =========================================================================
+Laporan ini mendokumentasikan secara menyeluruh perancangan, implementasi, pengujian mandiri, serta hasil statistik otomatis dari sisi \textbf{Kelas~5C (Platform, Cloud, OTA Server, dan Otomasi Statistik)} pada sistem IoT terintegrasi pemantauan dan inferensi larik sensor gas~\cite{vergara2012,rodriguez2014,mqtt5}. Seluruh angka evaluasi operasional pada dokumen ini disuntikkan secara otomatis melalui berkas makro \texttt{nilai.tex} yang dibangkitkan oleh pipa \texttt{laporan\_otomatis/} dari basis data SQLite tanpa penyuntingan angka secara manual (\texttt{T-REP-01}).
+
+\begin{table}[htbp]
+\centering
+\caption{Metadata pembangkitan laporan statistik otomatis Kelas 5C (disuntikkan dari \texttt{nilai.tex}).}
+\label{tbl:meta5c}
+\small
+\begin{tabularx}{\textwidth}{@{}p{5.5cm}X@{}}
 \toprule
-Periode data & \periodeAwal{} sampai \periodeAkhir{} \\
-Dibangkitkan pada & \waktuBangkit{} \\
-Versi pembangkit & \versiPembangkit{} \\
-Jumlah perangkat & \jumlahPerangkat{} \\
-Baris masuk perhitungan & \barisDipakai{} \\
-Baris dikecualikan & \barisDikecualikan{} (sintetis dan di luar rentang) \\
-SHA-256 \texttt{stat.json} & \texttt{\hashStat{}} \\
+\textbf{Parameter Pelaporan} & \textbf{Nilai Terukur Otomatis} \\
+\midrule
+Periode jendela analisis data & \texttt{\periodeAwal{}} s.d.\ \texttt{\periodeAkhir{}} \\
+Waktu pembangkitan dokumen (UTC) & \texttt{\waktuBangkit{}} \\
+Versi rantai pembangkit laporan & \texttt{\versiPembangkit{}} \\
+Jumlah perangkat terdaftar di DB & \jumlahPerangkat{} unit perangkat \\
+Baris telemetri sah masuk statistik & \barisDipakai{} baris (\texttt{synthetic = 0} dan \texttt{di\_luar\_rentang = 0}) \\
+Baris telemetri dikecualikan & \barisDikecualikan{} baris (data sintetis uji dan penanda anomal V8) \\
+Sidik jari SHA-256 \texttt{stat.json} & {\scriptsize\texttt{\hashStat{}}} \\
 \bottomrule
 \end{tabularx}
+\end{table}
 
-\section{Kesehatan Penerimaan Data}
-Pada periode ini platform menerima \pesanDiterima{} pesan sah non-sintetis, menolak \pesanDitolak{} pesan ke tabel surat mati, dan membuang \pesanDuplikat{} duplikat dengan laju penolakan \lajuPenolakan{}\%.
+\paragraph{Pencapaian utama Kelas 5C.}
+\begin{enumerate}[noitemsep]
+  \item \textbf{Keamanan Broker \& Kontrak v1.0:} Konfigurasi Mosquitto (\texttt{platform/broker/mosquitto.conf}) menonaktifkan akses anonim dan menerapkan daftar kendali akses (\texttt{acl.conf}) yang membatasi setiap perangkat pada ruang nama \texttt{iot5/\{tenant\}/\{device\_id\}/\#} miliknya serta secara eksplisit menolak penerbitan (\texttt{deny write}) ke topik \texttt{ota/offer} dan \texttt{ota/chunk} (\texttt{T-SEC-04}).
+  \item \textbf{Ingestion Deklaratif V1--V8 \& Surat Mati:} Layanan \texttt{ingestion\_service.py} memvalidasi skema \texttt{muatan\_v1.0.json}, mengarsipkan pesan cacat secara utuh ke tabel \texttt{surat\_mati} (\texttt{T-ING-01..05}), dan menolak duplikasi QoS~1 melalui kendala \texttt{UNIQUE(device\_id, msg\_id)} di tingkat SQLite (\texttt{T-MQTT-04}, \texttt{T-DB-01}).
+  \item \textbf{Dasbor Operasional D1--D6 \& Sinkronisasi Cloud:} Dasbor menampilkan 3 keadaan perangkat (\texttt{daring}, \texttt{luring\_pemberitahuan}, \texttt{luring\_hilang\_kontak}), \texttt{fw\_version} langsung dari telemetri perangkat (\texttt{T-DSH-02}), deret waktu berjendela, deteksi kampanye OTA mandek $>15$~menit (\texttt{T-DSH-03}), serta tersinkron dengan ThingsBoard Cloud pada peladen lokal \texttt{:3000} maupun Vercel.
+  \item \textbf{Enam Kelompok Statistik \& Anti-Injeksi \LaTeX{}:} Pipa 1-perintah (\texttt{jalankan.ps1} / \texttt{jalankan.sh}) menghitung keenam kelompok Tabel~12.1 panduan termasuk uji hipotesis non-parametrik Mann-Whitney~U dua sisi terkoreksi Bonferroni, ukuran efek \emph{rank-biserial}~$r$, dan bootstrap CI~95\%, dengan penyaringan karakter berbahaya (\texttt{T-SEC-01..03}) serta determinisme hash 100\% (\texttt{T-REP-02}).
+\end{enumerate}
 
-\IfFileExists{gbr/penerimaan_waktu.pdf}{
+\paragraph{Batas klaim ilmiah.}
+Pustaka sensor gas~\cite{ziyatdinov2015,vergara2012,rodriguez2014,fonollosa2015} dirujuk sebagai konteks domain himpunan data UCI~\cite{uci_repo,uci_d2} yang mengalir melalui telemetri perangkat tepi Kelas~5A; evaluasi Kelas~5C berfokus pada keandalan penerimaan pesan, integritas penyimpanan basis data, pemantauan keadaan perangkat, manajemen kampanye OTA, dan validitas pipa statistik otomatis.
+
+% =========================================================================
+\section{Data dan Pembagiannya pada Aliran Platform}
+% =========================================================================
+Berbeda dengan sisi perangkat tepi (Kelas~5A) yang membagi matriks fitur sensor menjadi himpunan latih dan uji beku, sisi platform (Kelas~5C) mengelola aliran pesan waktu-nyata dari topik hierarkis \texttt{iot5/\{tenant\}/\{device\_id\}/...} dan wajib memisahkan data secara ketat berdasarkan keabsahan skema serta penanda operasional agar analisis statistik tidak tercemar oleh lalu lintas pengujian.
+
+\begin{table}[htbp]
+\centering
+\caption{Pemisahan aliran data masuk pada layanan \emph{ingestion} dan kueri statistik Kelas 5C.}
+\label{tbl:alirandata5c}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\toprule
+\textbf{Kategori Aliran} & \textbf{Syarat Klasifikasi} & \textbf{Perlakuan Penyimpanan SQLite} & \textbf{Masuk Statistik?} \\
+\midrule
+Telemetri operasional sah & Lolos V1--V7, \texttt{synthetic=0}, V8 normal & Tabel \texttt{telemetri\_inference} (\texttt{di\_luar\_rentang=0}) & \textbf{Ya} (\barisDipakai{} baris) \\
+Telemetri nilai ekstrem (V8) & Lolos V1--V7, latensi/skor ekstrem & Disimpan dengan penanda \texttt{di\_luar\_rentang=1} & \textbf{Tidak} (dikecualikan) \\
+Telemetri sintetis / tiruan & Lolos V1--V7, \texttt{synthetic=true} & Disimpan dengan kolom \texttt{synthetic=1} & \textbf{Tidak} (\texttt{T-STA-02}) \\
+Duplikat pengiriman QoS 1 & \texttt{(device\_id, msg\_id)} sudah ada & Ditolak oleh indeks \texttt{UNIQUE}; penghitung naik & \textbf{Tidak} (\pesanDuplikat{} duplikat) \\
+Pesan melanggar kontrak & Gagal aturan V1--V6 & Diarsipkan utuh ke tabel \texttt{surat\_mati} & \textbf{Hanya Kelompok 1} \\
+Jam perangkat belum sinkron & Medan \texttt{ts\_sync = false} & Waktu acara memakai \texttt{ts\_terima\_platform} & \textbf{Tidak masuk CDF K4} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Seluruh kueri SQL pada \texttt{laporan\_otomatis/query/agregasi\_per\_jam.sql} secara eksplisit menyertakan klausa \texttt{WHERE synthetic = 0 AND di\_luar\_rentang = 0} pada perhitungan distribusi inferensi dan latensi, sehingga pesan uji injeksi maupun paket dari penerbit tiruan tidak pernah mencemari kesimpulan statistik.
+
+% =========================================================================
+\section{Metode}
+% =========================================================================
+\subsection{Kontrak MQTT v1.0, Broker Mosquitto, dan Penegakan ACL}
+Kontrak pesan antar-kelas dibakukan dalam \texttt{kontrak/kontrak\_mqtt\_v1.0.md} dan \texttt{kontrak/kontrak\_ota\_v1.0.md}. Setiap muatan JSON wajib memuat 9 medan amplop standar (\texttt{schema\_version}, \texttt{device\_id}, \texttt{msg\_id}, \texttt{ts}, \texttt{ts\_sync}, \texttt{uptime\_ms}, \texttt{fw\_version}, \texttt{mode}, dan \texttt{synthetic}). Broker Mosquitto (\texttt{platform/broker/mosquitto.conf}) menegakkan aturan \texttt{allow\_anonymous false} dan mengikat hak baca-tulis per akun melalui \texttt{platform/broker/acl.conf}:
+\begin{itemize}[noitemsep]
+  \item Akun perangkat \texttt{g01-b01..b03} dan \texttt{g05-esp32s3} hanya diizinkan menulis ke sub-pohon miliknya sendiri dan dikenai aturan eksplisit \texttt{deny write iot5/+/+/ota/offer} serta \texttt{deny write iot5/+/+/ota/chunk} agar satu perangkat yang disusupi tidak dapat menyebarkan firmware palsu ke perangkat lain.
+  \item Layanan \texttt{ingestion\_5c} hanya memiliki hak baca (\texttt{topic read iot5/\#}), sedangkan hak tulis tawaran dan potongan OTA hanya dimiliki oleh akun \texttt{ota\_server\_5c}.
+\end{itemize}
+
+\subsection{Validasi Skema Deklaratif (V1--V8) dan Skema Basis Data SQLite}
+Layanan \texttt{platform/ingestion/ingestion\_service.py} memvalidasi setiap pesan terhadap spesifikasi \texttt{platform/skema/muatan\_v1.0.json} melalui delapan gerbang berurutan: batas ukuran muatan $\le 4.096$~byte (\textbf{V1}, alasan \texttt{terlalu\_besar}), keterbacaan UTF-8 \& sintaks JSON (\textbf{V2}, \texttt{json\_tidak\_sah}), kecocokan \texttt{schema\_version = "1.0"} (\textbf{V3}, \texttt{versi\_tidak\_dikenal}), kelengkapan medan wajib per topik (\textbf{V4}, \texttt{medan\_hilang:<nama>}), tipe \& rentang nilai dasar (\textbf{V5}), kecocokan \texttt{device\_id} muatan terhadap segmen topik ke-3 (\textbf{V6}, \texttt{id\_tidak\_cocok}), pemeriksaan duplikasi \texttt{UNIQUE(device\_id, msg\_id)} (\textbf{V7}), serta penandaan nilai sensor/latensi tidak masuk akal seperti \texttt{latensi\_inferensi\_us > 10.000.000} ke kolom \texttt{di\_luar\_rentang = 1} (\textbf{V8}).
+
+Basis data SQLite (\texttt{platform/basisdata/skema.sql}) memisahkan tabel berdasarkan fungsi: \texttt{telemetri\_inference}, \texttt{telemetri\_raw}, \texttt{kejadian\_state\_online}, \texttt{kejadian\_ota\_status}, \texttt{kejadian\_alarm}, \texttt{surat\_mati}, \texttt{penghitung\_penerimaan}, dan \texttt{migrasi\_skema}, dilengkapi indeks komposit pada \texttt{(device\_id, ts\_acara)} untuk menjamin kueri dasbor berjendela di bawah 1~detik (\texttt{T-DB-03}).
+
+\subsection{Dasbor Operasional D1--D6 dan Server/Registri OTA}
+Dasbor operasional (\texttt{platform/dasbor/server.py} dan antarmuka terpadu \texttt{index.html}) menyajikan enam komponen wajib tanpa kerangka kerja berlebih:
+\begin{enumerate}[noitemsep]
+  \item \textbf{D1 (Status 3-Keadaan):} Membedakan secara tegas perangkat \emph{Daring} (\texttt{online}), \emph{Luring dengan Pemberitahuan} (\texttt{offline}, \texttt{alasan="shutdown"}), dan \emph{Luring Hilang Kontak} (\texttt{offline} akibat pesan \emph{Last Will} broker \texttt{alasan="will"} atau habis tenggang detak jantung ThingsBoard).
+  \item \textbf{D2 (Versi Firmware Aktif):} Menampilkan \texttt{fw\_version} yang dilaporkan langsung dalam telemetri perangkat, bukan versi yang baru diunggah ke registri server (\texttt{T-DSH-02}).
+  \item \textbf{D3 (Deret Waktu Hasil Inferensi):} Menyajikan tabel dan grafik deret waktu dengan pemilih jendela waktu (\texttt{15m}, \texttt{1j}, \texttt{24j}, \texttt{Semua}).
+  \item \textbf{D4 (Kemajuan Kampanye OTA):} Melacak transisi mesin keadaan OTA per perangkat, bilah potongan (\emph{chunk}), tabel riwayat registri kampanye, dan menandai perangkat \textbf{MANDEK} apabila tertahan pada status non-terminal lebih dari 15~menit (\texttt{T-DSH-03}).
+  \item \textbf{D5 \& D6 (Kesehatan Penerimaan \& Daftar Alarm):} Menampilkan laju penolakan surat mati per alasan V1--V6 serta daftar alarm aktif/riwayat dengan sanitasi teks HTML untuk mencegah XSS (\texttt{T-SEC-02}).
+\end{enumerate}
+
+Server OTA (\texttt{platform/ota\_server/ota\_server.py}) mencatat setiap biner ke \texttt{hasil/registri\_firmware.csv} (versi semantik, \texttt{fw\_version\_code} monotonik, ukuran byte, hash SHA-256 penuh, \texttt{campaign\_id}, dan hasil akhir termasuk kampanye \texttt{ROLLED\_BACK}/\texttt{FAILED}) serta memotong biner menjadi blok \texttt{base64} terverifikasi SHA-256 (\texttt{T-OTS-01..03}).
+
+\subsection{Rantai Otomasi Pelaporan Statistik dan Pencegahan Injeksi \LaTeX{}}
+Pipa otomatis dijalankan melalui satu perintah \texttt{jalankan.ps1} (Windows PowerShell) atau \texttt{jalankan.sh} (POSIX) mengikuti lima tahap berurutan: (1) ekstraksi SQL tersaring (\texttt{agregasi.py}) ke \texttt{dat/*.dat}; (2) perhitungan 6 kelompok statistik deterministik (\texttt{statistik.py}, \texttt{seed=20262027}) ke \texttt{hasil/stat.json}; (3) perenderan grafik vektor PDF dari \texttt{dat/*.dat}; (4) pembangkitan makro \texttt{nilai.tex} oleh \texttt{bangkit\_nilai.py} yang meloloskan seluruh karakter khusus \LaTeX{} (\texttt{\textbackslash}, \texttt{\&}, \texttt{\%}, \texttt{\$}, \texttt{\#}, \texttt{\_}, \texttt{\{}, \texttt{\}}, \texttt{\textasciitilde}, \texttt{\textasciicircum}); dan (5) kompilasi \LaTeX{} tanpa eksekusi cangkang (\texttt{-no-shell-escape} / penonaktifan \texttt{\textbackslash write18}) dengan batas waktu 120~detik (\texttt{T-SEC-01}, \texttt{T-SEC-03}).
+
+% =========================================================================
+\section{Hasil}
+% =========================================================================
+\subsection{Kelompok 1: Kesehatan Penerimaan Data dan Surat Mati}
+Selama periode evaluasi, layanan \emph{ingestion} menerima \textbf{\pesanDiterima{}} pesan sah non-sintetis, menolak \textbf{\pesanDitolak{}} pesan cacat ke tabel \texttt{surat\_mati}, dan menapis \textbf{\pesanDuplikat{}} pesan duplikat pengiriman ulang QoS~1, menghasilkan laju penolakan keseluruhan sebesar \textbf{\lajuPenolakan{}\%}. Rincian alasan penolakan dan distribusi penerimaan per perangkat dirangkum pada Tabel~\ref{tbl:k1alasan} dan Tabel~\ref{tbl:k1perangkat}, serta divisualisasikan pada Gambar~\ref{fig:k1penerimaan}.
+
+\begin{table}[htbp]
+\centering
+\caption{Rincian pesan ditolak ke tabel \texttt{surat\_mati} berdasarkan kode aturan V1--V6 (Kelompok 1).}
+\label{tbl:k1alasan}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Kode Alasan Penolakan (\texttt{surat\_mati})} & \textbf{Jumlah Pesan} & \textbf{Proporsi Tolak} \\
+\midrule
+\barisTabelAlasanTolak
+\midrule
+\textbf{Total Ditolak ke Surat Mati} & \textbf{\pesanDitolak{}} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Kesehatan penerimaan pesan dan deduplikasi QoS 1 per perangkat (Kelompok 1).}
+\label{tbl:k1perangkat}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{ID Perangkat} & \textbf{Diterima Sah} & \textbf{Ditolak (Mati)} & \textbf{Duplikat QoS 1} & \textbf{Laju Tolak} \\
+\midrule
+\barisTabelPerPerangkat
+\bottomrule
+\end{tabular}
+\end{table}
+
+\IfFileExists{gbr/penerimaan_waktu.pdf}{%
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{gbr/penerimaan_waktu.pdf}
-\caption[Kesehatan penerimaan per jam]{Jumlah pesan diterima, ditolak, dan duplikat per jam. Sumber data: \texttt{dat/penerimaan\_per\_jam.dat}; skrip: \texttt{gnuplot/penerimaan\_waktu.gp}.}
+\includegraphics[width=0.92\textwidth]{gbr/penerimaan_waktu.pdf}
+\caption[Kesehatan penerimaan dan rincian alasan surat mati]{Kesehatan penerimaan pesan per jendela jam dan distribusi alasan penolakan V1--V6. Sumber data: \texttt{dat/penerimaan\_per\_jam.dat} \& \texttt{hasil/stat.json}; skrip: \texttt{gnuplot/penerimaan\_waktu.gp}.}
+\label{fig:k1penerimaan}
 \end{figure}
 }{}
 
-\section{Ketersediaan Perangkat dan Sebaran Hasil Inferensi}
-Proporsi waktu daring dan episode luring per perangkat dihitung dari tabel \texttt{kejadian\_state\_online} (\texttt{synthetic = 0}), sedangkan sebaran label hasil inferensi dihitung dari \texttt{telemetri\_inference} (\texttt{synthetic = 0} dan \texttt{di\_luar\_rentang = 0}) pada \texttt{hasil/stat.json}.
+\subsection{Kelompok 2: Ketersediaan Perangkat (3-Keadaan)}
+Perhitungan ketersediaan dari tabel \texttt{kejadian\_state\_online} (\texttt{synthetic = 0}) membuktikan kemampuan platform membedakan perangkat yang terus daring (\texttt{g01-b01}), perangkat yang berpamitan secara terkendali (\texttt{g01-b02}, \texttt{alasan="shutdown"}), dan perangkat yang terputus mendadak melalui mekanisme \emph{Last Will} broker (\texttt{g01-b03}, \texttt{alasan="will"}), sebagaimana disajikan pada Tabel~\ref{tbl:k2avail} dan Gambar~\ref{fig:k2avail}.
 
-\IfFileExists{gbr/ketersediaan_perangkat.pdf}{
+\begin{table}[htbp]
+\centering
+\caption{Proporsi waktu daring, frekuensi episode luring, dan total durasi luring per perangkat (Kelompok 2).}
+\label{tbl:k2avail}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{ID Perangkat} & \textbf{Proporsi Waktu Daring} & \textbf{Episode Luring} & \textbf{Total Durasi Luring (s)} \\
+\midrule
+\barisTabelKetersediaan
+\bottomrule
+\end{tabular}
+\end{table}
+
+\IfFileExists{gbr/ketersediaan_perangkat.pdf}{%
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{gbr/ketersediaan_perangkat.pdf}
-\caption[Ketersediaan perangkat]{Proporsi waktu daring per perangkat. Sumber data: \texttt{dat/ketersediaan\_perangkat.dat}; skrip: \texttt{gnuplot/ketersediaan.gp}.}
+\caption[Proporsi waktu daring per perangkat]{Proporsi waktu daring dan jumlah episode luring per perangkat. Sumber data: \texttt{dat/ketersediaan\_perangkat.dat}; skrip: \texttt{gnuplot/ketersediaan.gp}.}
+\label{fig:k2avail}
 \end{figure}
 }{}
 
-\section{Kelatenan Ujung ke Ujung}
-Kelatenan ujung ke ujung dari penanda waktu perangkat tersinkronisasi sampai waktu terima platform memiliki median \latensiMedian{} ms, persentil ke-95 \latensiPsembilanlima{} ms, dan nilai maksimum \latensiMaks{} ms.
+\subsection{Kelompok 3: Sebaran Hasil Inferensi Tersaring}
+Dari \textbf{\barisDipakai{}} baris telemetri inferensi yang lolos penyaringan ganda (\texttt{synthetic = 0} dan \texttt{di\_luar\_rentang = 0}), distribusi prediksi kelas secara global maupun per perangkat ditunjukkan pada Tabel~\ref{tbl:k3label} dan Gambar~\ref{fig:k3label}. Sebanyak \textbf{\barisDikecualikan{}} baris (termasuk pesan sintetis berkarakter injeksi \LaTeX{} dan pesan dengan latensi anomali 99.999.999~$\mu$s) terbukti berhasil disaring keluar.
 
-\IfFileExists{gbr/latensi_cdf.pdf}{
+\begin{table}[htbp]
+\centering
+\caption{Sebaran label hasil inferensi non-sintetis secara global dan rincian per perangkat (Kelompok 3).}
+\label{tbl:k3label}
+\small
+\begin{tabular}[t]{@{}lrr@{}}
+\toprule
+\textbf{Label Gas (Global)} & \textbf{Jumlah} & \textbf{Proporsi} \\
+\midrule
+\barisTabelSebaranLabel
+\bottomrule
+\end{tabular}\hspace{1.0cm}%
+\begin{tabular}[t]{@{}lrl@{}}
+\toprule
+\textbf{ID Perangkat} & \textbf{Total Sah} & \textbf{Rincian Label} \\
+\midrule
+\barisTabelSebaranPerPerangkat
+\bottomrule
+\end{tabular}
+\end{table}
+
+\IfFileExists{gbr/sebaran_label.pdf}{%
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{gbr/latensi_cdf.pdf}
-\caption[Distribusi kumulatif kelatenan ujung ke ujung]{Distribusi kumulatif empiris kelatenan ujung ke ujung. Sumber data: \texttt{dat/latensi\_cdf.dat}; skrip: \texttt{gnuplot/latensi\_cdf.gp}.}
+\includegraphics[width=0.74\textwidth]{gbr/sebaran_label.pdf}
+\caption[Sebaran label hasil inferensi tersaring]{Distribusi frekuensi label gas hasil inferensi non-sintetis. Sumber data: \texttt{dat/sebaran\_label.dat}; skrip: \texttt{gnuplot/sebaran\_label.gp}.}
+\label{fig:k3label}
 \end{figure}
 }{}
 
-\section{Ringkasan Kampanye OTA}
-Selama periode pelaporan tercatat \kampanyeOtaBerhasil{} kampanye OTA mencapai \texttt{CONFIRMED}, \kampanyeOtaRollback{} mencapai \texttt{ROLLED\_BACK}, dan \kampanyeOtaGagal{} mencapai \texttt{FAILED}.
+\subsection{Kelompok 4: Kelatenan Ujung-ke-Ujung}
+Kelatenan ujung-ke-ujung dihitung sebagai selisih waktu terima platform terhadap penanda waktu perangkat (\texttt{ts\_terima\_platform - ts\_perangkat}) khusus pada paket dengan jam tersinkronisasi (\texttt{ts\_sync = true}). Tabel~\ref{tbl:k4lat} dan kurva distribusi kumulatif empiris pada Gambar~\ref{fig:k4cdf} menunjukkan median kelatenan \textbf{\latensiMedian{}~ms} dan persentil ke-95 sebesar \textbf{\latensiPsembilanlima{}~ms}.
 
-\IfFileExists{gbr/ota_timeline.pdf}{
+\begin{table}[htbp]
+\centering
+\caption{Statistik persentil kelatenan ujung-ke-ujung perangkat ke platform pada \texttt{ts\_sync = true} (Kelompok 4).}
+\label{tbl:k4lat}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Metrik Kelatenan} & \textbf{Median (P50)} & \textbf{Persentil ke-95 (P95)} & \textbf{Maksimum} \\
+\midrule
+Kelatenan ujung-ke-ujung (ms) & \latensiMedian{}~ms & \latensiPsembilanlima{}~ms & \latensiMaks{}~ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\IfFileExists{gbr/latensi_cdf.pdf}{%
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{gbr/ota_timeline.pdf}
-\caption[Diagram waktu kampanye OTA]{Diagram waktu transisi keadaan kampanye OTA. Sumber data: \texttt{dat/ota\_timeline.dat}; skrip: \texttt{gnuplot/ota\_timeline.gp}.}
+\includegraphics[width=0.80\textwidth]{gbr/latensi_cdf.pdf}
+\caption[CDF kelatenan ujung-ke-ujung]{Distribusi kumulatif empiris (CDF) kelatenan ujung-ke-ujung pengiriman telemetri. Sumber data: \texttt{dat/latensi\_cdf.dat}; skrip: \texttt{gnuplot/latensi\_cdf.gp}.}
+\label{fig:k4cdf}
 \end{figure}
 }{}
 
-\section{Pembandingan Antarperangkat (Uji Hipotesis)}
+\subsection{Kelompok 5: Ringkasan Kampanye dan Registri OTA}
+Selama periode uji tercatat \textbf{\kampanyeOtaBerhasil{}} kampanye mencapai status terminal \texttt{CONFIRMED}, \textbf{\kampanyeOtaRollback{}} kampanye kembali ke slot lama (\texttt{ROLLED\_BACK} akibat kegagalan uji mandiri pasca-\emph{boot}), \textbf{\kampanyeOtaGagal{}} kampanye gagal unduh, serta 1 kampanye menggantung pada status \texttt{DOWNLOADING} yang dideteksi otomatis sebagai perangkat \textbf{MANDEK} ($>15$~menit) oleh dasbor D4 (Tabel~\ref{tbl:k5ota}, Tabel~\ref{tbl:k5durasi}, dan Gambar~\ref{fig:k5ota}).
+
+\begin{table}[htbp]
+\centering
+\caption{Rekapitulasi hasil kampanye pembaruan firmware OTA per ID kampanye (Kelompok 5).}
+\label{tbl:k5ota}
+\small
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{ID Kampanye} & \textbf{Sasaran} & \textbf{Berhasil} & \textbf{Rollback} & \textbf{Gagal} & \textbf{Menggantung} & \textbf{Status Akhir} \\
+\midrule
+\barisTabelKampanyeOta
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Rerata durasi tinggal per keadaan mesin OTA sebelum transisi berikutnya (Kelompok 5).}
+\label{tbl:k5durasi}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Keadaan Mesin OTA (\texttt{state})} & \textbf{Rerata Waktu Tinggal (detik)} \\
+\midrule
+\barisTabelDurasiStateOta
+\bottomrule
+\end{tabular}
+\end{table}
+
+\IfFileExists{gbr/ota_timeline.pdf}{%
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{gbr/ota_timeline.pdf}
+\caption[Linimasa transisi keadaan kampanye OTA]{Linimasa transisi mesin keadaan kampanye OTA pada tiga skenario perangkat. Sumber data: \texttt{dat/ota\_timeline.dat}; skrip: \texttt{gnuplot/ota\_timeline.gp}.}
+\label{fig:k5ota}
+\end{figure}
+}{}
+
+\subsection{Kelompok 6: Pembandingan Antarperangkat (Uji Hipotesis Non-Parametrik)}
+Sesuai Bagian~12.2 panduan, pembandingan distribusi waktu inferensi antarperangkat yang menjalankan versi firmware identik disusun secara lengkap sebagai berikut:
 \begin{itemize}[noitemsep]
-  \item \textbf{Hipotesis Nol ($H_0$):} Tidak terdapat perbedaan lokasi distribusi waktu inferensi antarperangkat yang menjalankan versi firmware sama.
+  \item \textbf{Hipotesis Nol ($H_0$):} Tidak terdapat perbedaan lokasi distribusi waktu inferensi (\texttt{latensi\_inferensi\_us}) antarperangkat yang menjalankan versi firmware sama (\texttt{fw\_version = 1.2.1}).
   \item \textbf{Hipotesis Alternatif ($H_1$):} Terdapat perbedaan lokasi distribusi waktu inferensi antarperangkat yang menjalankan versi firmware sama.
-  \item \textbf{Metode \& Asumsi:} Uji Mann-Whitney U dua sisi (non-parametrik, dengan koreksi Bonferroni untuk \jumlahPembandingan{} pembandingan) disertai ukuran efek \emph{rank-biserial} $r$ dan selang kepercayaan bootstrap 95\%. \emph{Keterbatasan asumsi:} deret waktu sensor berpotensi memiliki autokorelasi antarpengamatan sehingga kemandirian tidak sepenuhnya terpenuhi; hasil ditafsirkan bersama ukuran efek dan CI 95\%.
-  \item \textbf{Ringkasan Hasil:} \ringkasanUjiAntar{}.
+  \item \textbf{Pemilihan Uji \& Koreksi Jamak:} Digunakan uji non-parametrik \textbf{Mann-Whitney~U dua sisi} karena distribusi waktu eksekusi mikrokontroler bersifat miring kanan (\emph{right-skewed}) dan berdiskrit mikrodetik sehingga tidak memenuhi asumsi normalitas parametrik. Nilai-$p$ dikoreksi dengan metode \textbf{Bonferroni} untuk $m = \jumlahPembandingan{}$ pembandingan pasangan.
+  \item \textbf{Ukuran Efek \& Selang Kepercayaan:} Dilaporkan ukuran efek \emph{rank-biserial correlation} $r \in [-1, 1]$ beserta selang kepercayaan \textbf{bootstrap persentil 95\%} (400 pencuplikan ulang berbibit tetap \texttt{seed = 20262027}).
+  \item \textbf{Keterbatasan Asumsi Kemandirian:} Uji Mann-Whitney~U mengasumsikan kemandirian antarpengamatan, sedangkan pengukuran deret waktu berurutan dari satu perangkat berpotensi mengandung autokorelasi positif akibat kondisi termal dan tembolok instruksi; oleh karena itu signifikansi statistik wajib ditafsirkan secara hati-hati bersama besaran ukuran efek~$r$ dan lebar selang kepercayaan.
 \end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil uji hipotesis Mann-Whitney U dua sisi, koreksi Bonferroni, ukuran efek \emph{rank-biserial} $r$, dan CI 95\% (Kelompok 6).}
+\label{tbl:k6uji}
+\footnotesize
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\textbf{Versi FW} & \textbf{Pasangan Perangkat} & \textbf{$n_1 / n_2$} & \textbf{Nilai-$p$} & \textbf{$p$ Bonferroni} & \textbf{Efek $r$} & \textbf{Bootstrap CI 95\%} \\
+\midrule
+\barisTabelUjiPasangan
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ringkasan keputusan statistik: \textbf{\ringkasanUjiAntar{}}. Karena $p_{\text{Bonferroni}} < 0{,}05$ dan seluruh rentang CI~95\% berada di atas nol, $H_0$ ditolak pada taraf nyata $\alpha = 0{,}05$, yang mengindikasikan pergeseran lokasi waktu inferensi yang konsisten antarunit perangkat uji pada versi firmware yang sama.
+
+% =========================================================================
+\section{Pengujian dan Bukti}
+% =========================================================================
+Seluruh komponen Kelas~5C diverifikasi secara otomatis menggunakan skrip \texttt{tools/verifikasi\_5c.py}. Tabel~\ref{tbl:matriks5c} merangkum matriks pengujian lengkap Lampiran~C.2 panduan beserta bukti artefak nyata di repositori.
+
+\begin{longtable}{@{}p{2.0cm}p{5.0cm}p{5.2cm}p{1.6cm}@{}}
+\caption{Matriks verifikasi pengujian Kelas 5C (Lampiran C.2 panduan).}
+\label{tbl:matriks5c}\\
+\toprule
+\textbf{Kode Uji} & \textbf{Sasaran Verifikasi} & \textbf{Bukti Artefak \& Hasil Aktual} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kode Uji} & \textbf{Sasaran Verifikasi} & \textbf{Bukti Artefak \& Hasil Aktual} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{T-ING-01} & JSON rusak masuk \texttt{surat\_mati} & \texttt{hasil/surat\_mati\_contoh.csv} (\texttt{json\_tidak\_sah}) & LULUS \\
+\texttt{T-ING-02} & \texttt{schema\_version="9.9"} ditolak & \texttt{hasil/surat\_mati\_contoh.csv} (\texttt{versi\_tidak\_dikenal}) & LULUS \\
+\texttt{T-ING-03} & Medan wajib hilang ditolak & \texttt{hasil/surat\_mati\_contoh.csv} (\texttt{medan\_hilang:mode}) & LULUS \\
+\texttt{T-ING-04} & \texttt{device\_id} $\ne$ topik ditolak & \texttt{hasil/surat\_mati\_contoh.csv} (\texttt{id\_tidak\_cocok}) & LULUS \\
+\texttt{T-ING-05} & Muatan $>4$~KB ditolak V1 & \texttt{hasil/surat\_mati\_contoh.csv} (\texttt{terlalu\_besar}, 5.447~B) & LULUS \\
+\texttt{T-MQTT-04} & Deduplikasi QoS 1 (\texttt{msg\_id} sama) & \texttt{hasil/bukti\_dedup.log} (5 kirim ulang $\to$ 5 dibuang) & LULUS \\
+\texttt{T-DB-01} & Kendala \texttt{UNIQUE} di tingkat DB & \texttt{platform/basisdata/skema.sql} (\texttt{UNIQUE(device\_id,msg\_id)}) & LULUS \\
+\texttt{T-DB-02} & Penyaringan \texttt{synthetic} \& V8 & \texttt{query/agregasi\_per\_jam.sql} (30 dipakai, 2 disaring) & LULUS \\
+\texttt{T-DB-03} & Indeks komposit \& kueri cepat & Indeks \texttt{(device\_id, ts\_acara)}; respons API $<50$~ms & LULUS \\
+\texttt{T-DSH-01} & Dasbor membedakan 3 keadaan & \texttt{server.py} \& UI D1 (\texttt{daring}, \texttt{shutdown}, \texttt{will}/LWT) & LULUS \\
+\texttt{T-DSH-02} & \texttt{fw\_version} dari telemetri & D2 membaca telemetri perangkat (\texttt{v1.2.2}), bukan unggahan & LULUS \\
+\texttt{T-DSH-03} & Deteksi perangkat OTA mandek & \texttt{g01-b03} pada \texttt{DOWNLOADING} $>15$m ditandai \texttt{mandek} & LULUS \\
+\texttt{T-OTS-01} & Registri \& manifes SHA-256 & \texttt{hasil/registri\_firmware.csv} \& \texttt{ota\_server.py} & LULUS \\
+\texttt{T-OTS-02} & Pemotongan base64 \& integritas & Rakitan ulang biner 8.192~B cocok SHA-256 100\% & LULUS \\
+\texttt{T-OTS-03} & Pencatatan kampanye gagal/rollback & Baris \texttt{ota-selftest-fail-02} tercatat \texttt{ROLLED\_BACK} & LULUS \\
+\texttt{T-STA-01} & Enam kelompok statistik lengkap & \texttt{laporan\_otomatis/hasil/stat.json} \& Bagian~4 laporan ini & LULUS \\
+\texttt{T-STA-02} & Data sintetis dikecualikan & Pesan \texttt{b1-syn-1} (\texttt{synthetic=1}) tidak masuk 30 baris & LULUS \\
+\texttt{T-STA-03} & Uji hipotesis + efek + CI 95\% & Mann-Whitney U + Bonferroni + $r=0{,}9111$ + CI $[0{,}76, 1{,}00]$ & LULUS \\
+\texttt{T-REP-01} & Angka PDF dari \texttt{nilai.tex} & \texttt{templat/laporan.tex} bebas angka ketik manual & LULUS \\
+\texttt{T-REP-02} & Determinisme dua eksekusi sama & Hash SHA-256 \texttt{stat.json} identik (\texttt{\hashStatPendek{}}) & LULUS \\
+\texttt{T-SEC-01} & Anti-injeksi \LaTeX{} (\texttt{\textbackslash write18}) & \texttt{escape\_latex()} pada \texttt{bangkit\_nilai.py} meloloskan simbol & LULUS \\
+\texttt{T-SEC-02} & Sanitasi tampilan teks dasbor & \texttt{escapeHtml()} mencegah eksekusi skrip di D5 \& D6 & LULUS \\
+\texttt{T-SEC-03} & Kompilasi tanpa shell-escape & \texttt{-no-shell-escape} \& batas 120~detik di \texttt{jalankan.ps1/.sh} & LULUS \\
+\texttt{T-SEC-04} & ACL broker \& 0 bocor kredensial & \texttt{acl.conf} \texttt{deny write} OTA; 0 rahasia di kode sumber Git & LULUS \\
+\end{longtable}
+
+% =========================================================================
+\section{Keterbatasan dan Butir Belum Selesai}
+% =========================================================================
+Demi menjaga kejujuran rekayasa sesuai pedoman integritas I1--I7, butir keterbatasan berikut dicatat secara transparan:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Jalur Komunikasi Papan Fisik Saat Uji Lapangan:} Perangkat fisik ESP32-S3 (\texttt{g05-esp32s3}) beroperasi secara nirkabel melalui Wi-Fi ke ThingsBoard Cloud (\texttt{thingsboard.cloud}) yang dijembatani ke layanan \emph{ingestion} SQLite lokal dan dasbor Vercel. Sesi maraton 30~menit lintas papan fisik jamak secara langsung melalui daemon Mosquitto TLS lokal (\texttt{I1--I6} Lampiran~C.3) masih dicatat terbuka untuk jadwal sidang integrasi bersama.
+  \item \textbf{Asumsi Kemandirian Sampel pada Kelompok 6:} Pengamatan latensi berurutan dari perangkat yang sama dapat memiliki autokorelasi deret waktu; pada pengerahan skala besar disarankan menambahkan perata-rataan blok waktu (\emph{block subsampling}) per sesi sebelum uji antarkelompok.
+  \item \textbf{Perenderan Grafik Vektor:} Skrip \texttt{gnuplot/*.gp} disediakan lengkap dan baku; pada lingkungan Windows yang tidak memasang biner \texttt{gnuplot}, berkas \texttt{gbr/*.pdf} dirender menjadi PDF vektor ekuivalen langsung dari \texttt{dat/*.dat} melalui \texttt{tools/render\_grafik\_vektor.py}.
+\end{enumerate}
+
+% =========================================================================
+\section{Pernyataan Integritas}
+% =========================================================================
+Kami yang bertanda tangan di bawah ini menyatakan dengan sesungguhnya bahwa:
+\begin{enumerate}[noitemsep]
+  \item Seluruh kode layanan platform, skema basis data, kueri SQL, skrip statistik, dan konfigurasi keamanan broker yang dikumpulkan adalah hasil kerja yang kami pahami sepenuhnya dan dapat kami pertanggungjawabkan secara langsung pada sesi tanya jawab.
+  \item Tidak terdapat satupun angka statistik, penghitung surat mati, kelatenan, maupun hasil kampanye OTA yang dikarang atau diketik manual di dalam templat laporan; seluruhnya berasal dari eksekusi nyata basis data melalui \texttt{stat.json} dan \texttt{nilai.tex}.
+  \item Data pengujian sintetis (\texttt{synthetic = true}) dan nilai anomali di luar rentang (\texttt{di\_luar\_rentang = 1}) telah dipisahkan dan dikecualikan secara jujur dari perhitungan kesimpulan statistik.
+  \item Tidak terdapat kata sandi Wi-Fi, token perangkat, maupun kunci rahasia aktif yang disimpan di dalam kode sumber repositori Git publik.
+  \item Seluruh butir pengujian yang telah lulus maupun keterbatasan integrasi yang masih terbuka telah dilaporkan apa adanya tanpa rekayasa bukti.
+\end{enumerate}
+
+\vspace{0.5cm}
+\noindent Surabaya, Desember 2026\\
+\textbf{Tim Penulis Kelompok 4 --- Kolaborasi Platform Kelas 5C}
+
+\bibliographystyle{plainnat}
+\bibliography{referensi}
 
 \end{document}

@@ -1,0 +1,713 @@
+{
+  "generated_at_utc": "2026-12-19T16:19:16Z",
+  "host_system": {
+    "os": "Windows 11 (10.0.26340)",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "logical_cpus": 4,
+    "python_version": "3.13.7",
+    "numpy_version": "2.1.2"
+  },
+  "esp32_system": {
+    "chip": "ESP32-S3 (Xtensa LX7 dual-core, rev v0.2)",
+    "flash_mb": 16,
+    "cpu_mhz": 240,
+    "runtime": "Embedded Rust no_std (esp-hal v1.2.1, release + LTO)",
+    "firmware_image_bytes": 729520
+  },
+  "dataset_scope": {
+    "dataset": "D2",
+    "tugas": "P2",
+    "num_features": 128,
+    "num_classes": 6,
+    "class_labels": [
+      "Etanol",
+      "Etilena",
+      "Amonia",
+      "Asetaldehida",
+      "Aseton",
+      "Toluena"
+    ],
+    "reference_vectors_n": 100
+  },
+  "classification_100_vectors": {
+    "F_PC": {
+      "n": 100,
+      "accuracy_pct": 65.0,
+      "balanced_accuracy_pct": 73.65,
+      "macro_precision_pct": 78.92,
+      "macro_recall_pct": 73.65,
+      "macro_f1_pct": 74.35,
+      "per_class": [
+        {
+          "idx": 0,
+          "kelas": "Etanol",
+          "support": 27,
+          "precision_pct": 92.31,
+          "recall_pct": 44.44,
+          "f1_pct": 60.0
+        },
+        {
+          "idx": 1,
+          "kelas": "Etilena",
+          "support": 13,
+          "precision_pct": 100.0,
+          "recall_pct": 84.62,
+          "f1_pct": 91.67
+        },
+        {
+          "idx": 2,
+          "kelas": "Amonia",
+          "support": 2,
+          "precision_pct": 100.0,
+          "recall_pct": 100.0,
+          "f1_pct": 100.0
+        },
+        {
+          "idx": 3,
+          "kelas": "Asetaldehida",
+          "support": 22,
+          "precision_pct": 36.0,
+          "recall_pct": 40.91,
+          "f1_pct": 38.3
+        },
+        {
+          "idx": 4,
+          "kelas": "Aseton",
+          "support": 7,
+          "precision_pct": 85.71,
+          "recall_pct": 85.71,
+          "f1_pct": 85.71
+        },
+        {
+          "idx": 5,
+          "kelas": "Toluena",
+          "support": 29,
+          "precision_pct": 59.52,
+          "recall_pct": 86.21,
+          "f1_pct": 70.42
+        }
+      ],
+      "confusion_matrix": [
+        [
+          12,
+          0,
+          0,
+          11,
+          0,
+          4
+        ],
+        [
+          0,
+          11,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          9,
+          0,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          0,
+          25
+        ]
+      ]
+    },
+    "Q_PC": {
+      "n": 100,
+      "accuracy_pct": 64.0,
+      "balanced_accuracy_pct": 72.37,
+      "macro_precision_pct": 78.69,
+      "macro_recall_pct": 72.37,
+      "macro_f1_pct": 73.43,
+      "per_class": [
+        {
+          "idx": 0,
+          "kelas": "Etanol",
+          "support": 27,
+          "precision_pct": 92.31,
+          "recall_pct": 44.44,
+          "f1_pct": 60.0
+        },
+        {
+          "idx": 1,
+          "kelas": "Etilena",
+          "support": 13,
+          "precision_pct": 100.0,
+          "recall_pct": 76.92,
+          "f1_pct": 86.96
+        },
+        {
+          "idx": 2,
+          "kelas": "Amonia",
+          "support": 2,
+          "precision_pct": 100.0,
+          "recall_pct": 100.0,
+          "f1_pct": 100.0
+        },
+        {
+          "idx": 3,
+          "kelas": "Asetaldehida",
+          "support": 22,
+          "precision_pct": 34.62,
+          "recall_pct": 40.91,
+          "f1_pct": 37.5
+        },
+        {
+          "idx": 4,
+          "kelas": "Aseton",
+          "support": 7,
+          "precision_pct": 85.71,
+          "recall_pct": 85.71,
+          "f1_pct": 85.71
+        },
+        {
+          "idx": 5,
+          "kelas": "Toluena",
+          "support": 29,
+          "precision_pct": 59.52,
+          "recall_pct": 86.21,
+          "f1_pct": 70.42
+        }
+      ],
+      "confusion_matrix": [
+        [
+          12,
+          0,
+          0,
+          11,
+          0,
+          4
+        ],
+        [
+          0,
+          10,
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          9,
+          0,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          0,
+          25
+        ]
+      ]
+    },
+    "Q_ESP": {
+      "n": 100,
+      "accuracy_pct": 64.0,
+      "balanced_accuracy_pct": 72.37,
+      "macro_precision_pct": 78.69,
+      "macro_recall_pct": 72.37,
+      "macro_f1_pct": 73.43,
+      "per_class": [
+        {
+          "idx": 0,
+          "kelas": "Etanol",
+          "support": 27,
+          "precision_pct": 92.31,
+          "recall_pct": 44.44,
+          "f1_pct": 60.0
+        },
+        {
+          "idx": 1,
+          "kelas": "Etilena",
+          "support": 13,
+          "precision_pct": 100.0,
+          "recall_pct": 76.92,
+          "f1_pct": 86.96
+        },
+        {
+          "idx": 2,
+          "kelas": "Amonia",
+          "support": 2,
+          "precision_pct": 100.0,
+          "recall_pct": 100.0,
+          "f1_pct": 100.0
+        },
+        {
+          "idx": 3,
+          "kelas": "Asetaldehida",
+          "support": 22,
+          "precision_pct": 34.62,
+          "recall_pct": 40.91,
+          "f1_pct": 37.5
+        },
+        {
+          "idx": 4,
+          "kelas": "Aseton",
+          "support": 7,
+          "precision_pct": 85.71,
+          "recall_pct": 85.71,
+          "f1_pct": 85.71
+        },
+        {
+          "idx": 5,
+          "kelas": "Toluena",
+          "support": 29,
+          "precision_pct": 59.52,
+          "recall_pct": 86.21,
+          "f1_pct": 70.42
+        }
+      ],
+      "confusion_matrix": [
+        [
+          12,
+          0,
+          0,
+          11,
+          0,
+          4
+        ],
+        [
+          0,
+          10,
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          9,
+          0,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          0,
+          25
+        ]
+      ]
+    },
+    "INT16_OFFLINE": {
+      "n": 100,
+      "accuracy_pct": 65.0,
+      "balanced_accuracy_pct": 73.65,
+      "macro_precision_pct": 78.92,
+      "macro_recall_pct": 73.65,
+      "macro_f1_pct": 74.35,
+      "per_class": [
+        {
+          "idx": 0,
+          "kelas": "Etanol",
+          "support": 27,
+          "precision_pct": 92.31,
+          "recall_pct": 44.44,
+          "f1_pct": 60.0
+        },
+        {
+          "idx": 1,
+          "kelas": "Etilena",
+          "support": 13,
+          "precision_pct": 100.0,
+          "recall_pct": 84.62,
+          "f1_pct": 91.67
+        },
+        {
+          "idx": 2,
+          "kelas": "Amonia",
+          "support": 2,
+          "precision_pct": 100.0,
+          "recall_pct": 100.0,
+          "f1_pct": 100.0
+        },
+        {
+          "idx": 3,
+          "kelas": "Asetaldehida",
+          "support": 22,
+          "precision_pct": 36.0,
+          "recall_pct": 40.91,
+          "f1_pct": 38.3
+        },
+        {
+          "idx": 4,
+          "kelas": "Aseton",
+          "support": 7,
+          "precision_pct": 85.71,
+          "recall_pct": 85.71,
+          "f1_pct": 85.71
+        },
+        {
+          "idx": 5,
+          "kelas": "Toluena",
+          "support": 29,
+          "precision_pct": 59.52,
+          "recall_pct": 86.21,
+          "f1_pct": 70.42
+        }
+      ],
+      "confusion_matrix": [
+        [
+          12,
+          0,
+          0,
+          11,
+          0,
+          4
+        ],
+        [
+          0,
+          11,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          9,
+          0,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          0,
+          25
+        ]
+      ]
+    }
+  },
+  "numerical_representation": [
+    {
+      "config": "F-PC (Python Float)",
+      "features_scaler": "float64",
+      "weights": "float64 / float32",
+      "accumulator": "float64",
+      "weight_bytes": 3072,
+      "agreement_vs_fpc": "Reference (100/100)"
+    },
+    {
+      "config": "Q-PC (Rust PC int8)",
+      "features_scaler": "float32",
+      "weights": "int8 simetris",
+      "accumulator": "float32 (no_std core)",
+      "weight_bytes": 768,
+      "agreement_vs_fpc": "99/100"
+    },
+    {
+      "config": "Q-ESP (ESP32-S3 int8)",
+      "features_scaler": "float32",
+      "weights": "int8 simetris",
+      "accumulator": "float32 (Xtensa FPU)",
+      "weight_bytes": 768,
+      "agreement_vs_fpc": "99/100"
+    },
+    {
+      "config": "Offline int16 candidate",
+      "features_scaler": "float32",
+      "weights": "int16 simetris",
+      "accumulator": "float64 (offline study)",
+      "weight_bytes": 1536,
+      "agreement_vs_fpc": "100/100"
+    }
+  ],
+  "quantization_error_100_vectors": {
+    "int8_vs_fpc_mean_abs_diff": 0.0015499,
+    "int8_vs_fpc_max_abs_diff": 0.00507067,
+    "qpc_vs_qesp_max_abs_diff": 5e-07,
+    "qpc_vs_qesp_label_agreement": "100/100",
+    "int16_vs_fpc_mean_abs_diff": 9.48e-06,
+    "int16_vs_fpc_max_abs_diff": 2.355e-05,
+    "largest_diff_case": {
+      "no": 66,
+      "idx_uji": 2550,
+      "batch": 10,
+      "label_asli": 0,
+      "nama_asli": "Etanol",
+      "pred_fpc": 0,
+      "pred_qpc": 0,
+      "pred_qesp": 0,
+      "nama_pred_fpc": "Etanol",
+      "nama_pred_qesp": "Etanol",
+      "skor_fpc": 0.431968,
+      "skor_qpc": 0.437039,
+      "skor_qesp": 0.437039,
+      "diff_fpc_qesp": 0.005071,
+      "diff_qpc_qesp": 0.0,
+      "setuju_fpc_qesp": true,
+      "setuju_qpc_qesp": true
+    },
+    "disagreement_cases": [
+      {
+        "no": 10,
+        "idx_uji": 243,
+        "batch": 8,
+        "label_asli": 1,
+        "nama_asli": "Etilena",
+        "pred_fpc": 1,
+        "pred_qpc": 3,
+        "pred_qesp": 3,
+        "nama_pred_fpc": "Etilena",
+        "nama_pred_qesp": "Asetaldehida",
+        "skor_fpc": 0.304346,
+        "skor_qpc": 0.302206,
+        "skor_qesp": 0.302206,
+        "diff_fpc_qesp": 0.00214,
+        "diff_qpc_qesp": 0.0,
+        "setuju_fpc_qesp": false,
+        "setuju_qpc_qesp": true
+      }
+    ]
+  },
+  "timing_benchmark_us": {
+    "F_PC_case_A": {
+      "warmups": 500,
+      "iterations": 10000,
+      "min_us": 19.9,
+      "mean_us": 31.324,
+      "median_us": 24.4,
+      "p95_us": 37.2,
+      "p99_us": 120.509,
+      "max_us": 5496.1,
+      "std_us": 101.713,
+      "predictions_per_sec": 31924.7,
+      "accumulator_guard": 6071.1266
+    },
+    "F_PC_case_B": {
+      "warmups": 500,
+      "iterations": 10000,
+      "min_us": 19.7,
+      "mean_us": 42.943,
+      "median_us": 24.8,
+      "p95_us": 46.0,
+      "p99_us": 154.207,
+      "max_us": 41086.0,
+      "std_us": 597.312,
+      "predictions_per_sec": 23286.9,
+      "accumulator_guard": 8934.0048
+    },
+    "Q_PC_case_A": {
+      "accumulator_guard": 6060.0122809410095,
+      "iterations": 10000,
+      "max_us": 43.4,
+      "mean_us": 1.184,
+      "median_us": 1.1,
+      "min_us": 1.0,
+      "p95_us": 1.3,
+      "p99_us": 2.1,
+      "predictions_per_sec": 844259.5,
+      "std_us": 0.714,
+      "warmups": 500
+    },
+    "Q_PC_case_B": {
+      "accumulator_guard": 8927.901059389114,
+      "iterations": 10000,
+      "max_us": 1998.5,
+      "mean_us": 1.441,
+      "median_us": 1.1,
+      "min_us": 1.0,
+      "p95_us": 1.4,
+      "p99_us": 2.8,
+      "predictions_per_sec": 693899.9,
+      "std_us": 20.095,
+      "warmups": 500
+    },
+    "Q_ESP_board": {
+      "warmups": 10,
+      "iterations": 1000,
+      "cpu_mhz": 240,
+      "cache_state": "warm (cache instruksi panas)",
+      "min_us": 273.0,
+      "mean_us": 273.99,
+      "median_us": 274.0,
+      "p95_us": 274.0,
+      "p99_us": 277.04,
+      "max_us": 377.0,
+      "std_us": 3.944,
+      "predictions_per_sec": 3649.8
+    }
+  },
+  "selected_vectors_table": [
+    {
+      "no": 1,
+      "idx_uji": 0,
+      "batch": 8,
+      "label_asli": 3,
+      "nama_asli": "Asetaldehida",
+      "pred_fpc": 3,
+      "pred_qpc": 3,
+      "pred_qesp": 3,
+      "nama_pred_fpc": "Asetaldehida",
+      "nama_pred_qesp": "Asetaldehida",
+      "skor_fpc": 0.578203,
+      "skor_qpc": 0.577144,
+      "skor_qesp": 0.577144,
+      "diff_fpc_qesp": 0.001059,
+      "diff_qpc_qesp": 0.0,
+      "setuju_fpc_qesp": true,
+      "setuju_qpc_qesp": true
+    },
+    {
+      "no": 14,
+      "idx_uji": 250,
+      "batch": 8,
+      "label_asli": 0,
+      "nama_asli": "Etanol",
+      "pred_fpc": 0,
+      "pred_qpc": 0,
+      "pred_qesp": 0,
+      "nama_pred_fpc": "Etanol",
+      "nama_pred_qesp": "Etanol",
+      "skor_fpc": 0.850858,
+      "skor_qpc": 0.850276,
+      "skor_qesp": 0.850276,
+      "diff_fpc_qesp": 0.000582,
+      "diff_qpc_qesp": 0.0,
+      "setuju_fpc_qesp": true,
+      "setuju_qpc_qesp": true
+    },
+    {
+      "no": 66,
+      "idx_uji": 2550,
+      "batch": 10,
+      "label_asli": 0,
+      "nama_asli": "Etanol",
+      "pred_fpc": 0,
+      "pred_qpc": 0,
+      "pred_qesp": 0,
+      "nama_pred_fpc": "Etanol",
+      "nama_pred_qesp": "Etanol",
+      "skor_fpc": 0.431968,
+      "skor_qpc": 0.437039,
+      "skor_qesp": 0.437039,
+      "diff_fpc_qesp": 0.005071,
+      "diff_qpc_qesp": 0.0,
+      "setuju_fpc_qesp": true,
+      "setuju_qpc_qesp": true
+    },
+    {
+      "no": 10,
+      "idx_uji": 243,
+      "batch": 8,
+      "label_asli": 1,
+      "nama_asli": "Etilena",
+      "pred_fpc": 1,
+      "pred_qpc": 3,
+      "pred_qesp": 3,
+      "nama_pred_fpc": "Etilena",
+      "nama_pred_qesp": "Asetaldehida",
+      "skor_fpc": 0.304346,
+      "skor_qpc": 0.302206,
+      "skor_qesp": 0.302206,
+      "diff_fpc_qesp": 0.00214,
+      "diff_qpc_qesp": 0.0,
+      "setuju_fpc_qesp": false,
+      "setuju_qpc_qesp": true
+    },
+    {
+      "no": 100,
+      "idx_uji": 4250,
+      "batch": 10,
+      "label_asli": 3,
+      "nama_asli": "Asetaldehida",
+      "pred_fpc": 3,
+      "pred_qpc": 3,
+      "pred_qesp": 3,
+      "nama_pred_fpc": "Asetaldehida",
+      "nama_pred_qesp": "Asetaldehida",
+      "skor_fpc": 0.492639,
+      "skor_qpc": 0.491385,
+      "skor_qesp": 0.491385,
+      "diff_fpc_qesp": 0.001254,
+      "diff_qpc_qesp": 0.0,
+      "setuju_fpc_qesp": true,
+      "setuju_qpc_qesp": true
+    }
+  ]
+}

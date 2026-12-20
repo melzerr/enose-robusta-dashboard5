@@ -1,0 +1,47 @@
+{
+  "updated_at_utc": "2026-12-20T10:58:12Z",
+  "active_dataset": "D2",
+  "active_task": "P2",
+  "compiler": "tectonic",
+  "reports": {
+    "5a": {
+      "id": "5a",
+      "title": "Laporan Otomatis Kelas 5A (Edge TinyML & Benchmark F-PC/Q-PC/Q-ESP)",
+      "pdf_url": "/reports/Laporan_Otomatis_Kelas_5A.pdf",
+      "tex_url": "/reports/laporan_5a.tex",
+      "dok_path": "dok/Laporan_Otomatis_Kelas_5A.pdf",
+      "size_bytes": 310223,
+      "size_kb": 303.0,
+      "pages": 17,
+      "sha256": "7b767420c33bf4ee66b5e80534ef00203ae79b11abe968f28a3ed49cbd1c4274",
+      "compiler": "tectonic",
+      "generated_at_utc": "2026-12-20T10:58:12Z"
+    },
+    "5c": {
+      "id": "5c",
+      "title": "Laporan Otomatis Kelas 5C (Platform, Dasbor D1-D6, OTA & 6 Statistik)",
+      "pdf_url": "/reports/Laporan_Otomatis_Kelas_5C.pdf",
+      "tex_url": "/reports/laporan_5c.tex",
+      "dok_path": "dok/Laporan_Otomatis_Kelas_5C.pdf",
+      "size_bytes": 255261,
+      "size_kb": 249.3,
+      "pages": 13,
+      "sha256": "f37371f06aba57b1616c13f6472ee9cc7f45aaa5ddd5e6d097916ebd4d00baab",
+      "compiler": "tectonic",
+      "generated_at_utc": "2026-12-20T10:58:12Z"
+    },
+    "gabungan": {
+      "id": "gabungan",
+      "title": "Laporan Otomatis Gabungan Kelas 5A & 5C (Edge-to-Cloud Terintegrasi)",
+      "pdf_url": "/reports/Laporan_Otomatis_Gabungan_5A_5C.pdf",
+      "tex_url": "/reports/laporan_gabungan.tex",
+      "dok_path": "dok/Laporan_Otomatis_Gabungan_5A_5C.pdf",
+      "size_bytes": 330962,
+      "size_kb": 323.2,
+      "pages": 10,
+      "sha256": "73fe6f4661251ce9bbea89255745b981e7de771e43aa161d95979be62fb1686d",
+      "compiler": "tectonic",
+      "generated_at_utc": "2026-12-20T10:58:12Z"
+    }
+  }
+}

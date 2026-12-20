@@ -3,7 +3,7 @@
   "outputDirectory": "platform/dasbor",
   "functions": {
     "api/platform.js": {
-      "includeFiles": "{hasil/**,dok/matriks_pengujian.md,dok/gnuplot/**,dok/dat/**,laporan_otomatis/dat/**,laporan_otomatis/gnuplot/**,laporan_otomatis/hasil/**}"
+      "includeFiles": "{hasil/**,dok/matriks_pengujian.md,dok/gnuplot/**,dok/dat/**,laporan_otomatis/dat/**,laporan_otomatis/gnuplot/**,laporan_otomatis/hasil/**,laporan_otomatis/nilai.tex,platform/dasbor/reports/manifest_laporan.json}"
     }
   },
   "rewrites": [
@@ -12,6 +12,7 @@
     { "source": "/api/platform/d1-d6", "destination": "/api/platform.js?route=d1-d6" },
     { "source": "/api/platform/all-results", "destination": "/api/platform.js?route=all-results" },
     { "source": "/api/platform/run-ingestion-test", "destination": "/api/platform.js?route=run-ingestion-test" },
+    { "source": "/api/platform/generate-report", "destination": "/api/platform.js?route=generate-report" },
     { "source": "/api/ml/latest", "destination": "/api/platform.js?route=ml-latest" }
   ]
 }

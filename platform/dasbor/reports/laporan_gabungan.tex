@@ -1,0 +1,337 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,longtable,array,multirow}
+\usepackage[table]{xcolor}
+\usepackage{caption,enumitem,fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% Injeksi makro otomatis dari pipa Kelas 5A (nilai_5a.tex) dan Kelas 5C (nilai_5c.tex disalin dari ../laporan_otomatis/nilai.tex)
+\input{nilai_5a}
+\input{nilai_5c}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Teknologi IoT -- Gabungan Kelas 5A \& 5C}
+\rhead{\small Laporan Akhir Sistem Terintegrasi Edge-to-Cloud}
+\cfoot{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% =========================================================================
+% HALAMAN SAMPUL RESMI VOKASI ITS (LAPORAN GABUNGAN KELAS 5A & 5C)
+% =========================================================================
+\begin{titlepage}
+\centering
+\vspace*{0.3cm}
+{\Large \textbf{LAPORAN AKHIR PENUGASAN KOLABORATIF}}\\[0.25em]
+{\Large \textbf{MATA KULIAH TEKNOLOGI IOT}}\\[0.95cm]
+
+{\large \textbf{Sistem IoT Terintegrasi Ujung-ke-Ujung untuk Inferensi Larik Sensor Gas:\\
+Pelatihan Bebas Kebocoran, \emph{Benchmark} Kuantisasi \texttt{F-PC}/\texttt{Q-PC}/\texttt{Q-ESP} pada ESP32-S3,\\
+Platform Ingestion MQTT/ThingsBoard, Dasbor D1--D6, OTA A/B, dan Statistik Otomatis}}\\[0.45em]
+{\normalsize \textbf{Laporan Gabungan Terintegrasi Kelas 5A (\emph{Edge}/TinyML) \& Kelas 5C (\emph{Platform}/Cloud/Statistik)}}\\[1.05cm]
+
+\IfFileExists{gbr/logo_its.png}{%
+  \includegraphics[width=4.2cm]{gbr/logo_its.png}\\[1.05cm]
+}{\vspace{3.9cm}}
+
+{\normalsize \textbf{Disusun oleh:}}\\[0.3em]
+{\large \textbf{Kelompok 4 --- Kolaborasi Kelas 5A \& Kelas 5C}}\\[0.35em]
+{\normalsize Febri Firmansyah --- 2042241103 (Kelas 5A -- Edge \& TinyML)}\\[0.15em]
+{\normalsize Rahma Putra Prasetya --- 2042241123 (Kelas 5A -- Firmware \& OTA)}\\[0.15em]
+{\normalsize Tim Kolaborasi Platform Kelas 5C (Ingestion, Dasbor D1--D6 \& Pelaporan Statistik)}\\[0.95cm]
+
+{\normalsize \textbf{Dosen Pengampu:}}\\[0.2em]
+{\normalsize Ahmad Radhy, S.Si., M.Si.}\\[1.2cm]
+
+\vfill
+{\normalsize \textbf{PROGRAM STUDI D4 TEKNOLOGI REKAYASA INSTRUMENTASI}}\\[0.2em]
+{\normalsize \textbf{DEPARTEMEN TEKNIK INSTRUMENTASI}}\\[0.2em]
+{\normalsize \textbf{FAKULTAS VOKASI}}\\[0.2em]
+{\normalsize \textbf{INSTITUT TEKNOLOGI SEPULUH NOPEMBER}}\\[0.2em]
+{\normalsize \textbf{SURABAYA}}\\[0.2em]
+{\normalsize \textbf{2026}}
+\end{titlepage}
+
+% =========================================================================
+% HALAMAN DEPAN (ROMAWI)
+% =========================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoftables
+\listoffigures
+\newpage
+
+\pagenumbering{arabic}
+
+% =========================================================================
+\section{Ringkasan}
+% =========================================================================
+Laporan terpadu ini menyatukan seluruh hasil rekayasa, pengukuran perangkat keras, dan otomasi pelaporan antara \textbf{Kelas~5A (perangkat tepi/\emph{edge}, pelatihan bebas kebocoran, \emph{benchmark} kuantisasi PC vs.\ ESP32-S3, dan klien OTA)} dan \textbf{Kelas~5C (broker MQTT \& ACL, layanan \emph{ingestion} V1--V8, basis data SQLite, dasbor D1--D6, registri OTA, dan pipa 6 kelompok statistik otomatis)} untuk sistem inferensi larik sensor gas~\cite{vergara2012,rodriguez2014,uci_d2}. Seluruh metrik Kelas~5A disuntikkan otomatis dari \texttt{dok/nilai\_5a.tex} dan seluruh metrik Kelas~5C disuntikkan otomatis dari \texttt{laporan\_otomatis/nilai.tex}.
+
+\begin{table}[htbp]
+\centering
+\caption{Pembagian peran kolaboratif Kelas 5A dan Kelas 5C (pola RACI) beserta artefak terverifikasi.}
+\label{tbl:racigab}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lccX@{}}
+\toprule
+\textbf{Lingkup Pekerjaan} & \textbf{5A} & \textbf{5C} & \textbf{Artefak Utama \& Bukti Terukur} \\
+\midrule
+Kartu data \& pembekuan manifes uji & P & -- & \texttt{data/kartu\_data\_D2.md}, komit Git awal \texttt{b06b067} (\jumlahBarisTotal{} baris) \\
+Nested CV \& ekspor kuantisasi \texttt{int8} & P & -- & \texttt{src/latih.py}, \texttt{esp32/src/model\_iot5.rs} (\bobotIntDelapanByte{}~B, F1=\ujiMacroFsatu{}) \\
+Benchmark \texttt{F-PC} vs \texttt{Q-PC} vs \texttt{Q-ESP} & P & -- & \texttt{bench\_qpc.rs}, \texttt{ukur\_benchmark\_pc\_vs\_esp32.py} (\paritasFpcQesp{} setuju) \\
+Kontrak MQTT v1.0 \& OTA A/B SHA-256 & P & P & \texttt{kontrak/*.md}, \texttt{ota\_fsm.rs}, OTA Wi-Fi \texttt{v1.2.1}$\to$\texttt{v1.2.2} \\
+Broker ACL, Ingestion V1--V8, SQLite & -- & P & \texttt{acl.conf}, \texttt{ingestion\_service.py}, \texttt{surat\_mati}, \texttt{UNIQUE} dedup \\
+Dasbor D1--D6 (Lokal \texttt{:3000} \& Vercel) & V & P & \texttt{platform/dasbor/}, sinkron ThingsBoard Cloud 12--18~detik \\
+Enam statistik \& 3 laporan PDF otomatis & V & P & \texttt{laporan\_otomatis/}, \texttt{bangkit\_3\_laporan.py}, determinisme hash 100\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Temuan kunci ujung-ke-ujung.}
+\begin{itemize}[noitemsep]
+  \item \textbf{Sisi Tepi (Kelas 5A):} Model klasifikasi \jumlahKelasAktif{} gas pada himpunan \datasetAktif{} mencapai \textbf{Macro-F1 = \ujiMacroFsatu{}} pada set uji beku \texttt{Batch~8--10} (\jumlahBarisUji{} baris). Kuantisasi \texttt{int8} memangkas bobot $4\times$ (\bobotFloatByte{}~B $\to$ \textbf{\bobotIntDelapanByte{}~B}) dengan kesepakatan \texttt{Q-PC == Q-ESP} sebesar \textbf{\paritasQpcQesp{}} dan \texttt{F-PC == Q-ESP} sebesar \textbf{\paritasFpcQesp{}} (galat skor maks \textbf{\galatMaksSeratus{}} $\le 0{,}02$). Waktu inferensi per panggilan tercatat rerata \textbf{\latensiFpcMeanUs{}~$\mu$s} pada \texttt{F-PC}, \textbf{\latensiQpcMeanUs{}~$\mu$s} pada \texttt{Q-PC} (Rust PC), dan median \textbf{\latensiQespMedianUs{}~$\mu$s} (P95 \latensiQespPsembilanlimaUs{}~$\mu$s) pada papan fisik \textbf{\texttt{Q-ESP}} ESP32-S3 240~MHz.
+  \item \textbf{Sisi Platform (Kelas 5C):} Pada periode \texttt{\periodeAwal{}} s.d.\ \texttt{\periodeAkhir{}}, layanan \emph{ingestion} memproses \textbf{\pesanDiterima{}} pesan sah, menangkap \textbf{\pesanDitolak{}} pesan cacat ke \texttt{surat\_mati} (\lajuPenolakan{}\%), dan menapis \textbf{\pesanDuplikat{}} duplikat QoS~1; menyaring bersih \textbf{\barisDipakai{}} baris operasional (\barisDikecualikan{} baris sintetis/anomali dikecualikan); mencatat median kelatenan ujung-ke-ujung \textbf{\latensiMedian{}~ms} (P95 \latensiPsembilanlima{}~ms); serta menjalankan uji Mann-Whitney~U terkoreksi Bonferroni (\ringkasanUjiAntar{}).
+\end{itemize}
+
+% =========================================================================
+\section{Data dan Pembagiannya (Tepi 5A \& Aliran Platform 5C)}
+% =========================================================================
+\subsection{Himpunan Data Sensor Gas UCI \datasetAktif{} dan Pembagian Bebas Kebocoran (5A)}
+Sistem menggunakan himpunan data resmi \textbf{UCI~D2}~\cite{vergara2012,uci_d2} (DOI: \texttt{10.24432/C5MK6M}, CC~BY~4.0) yang memuat \textbf{\jumlahBarisTotal{} baris} rekaman dari 16 sensor MOX ($\jumlahFiturAktif{}$ fitur, $\jumlahKelasAktif{}$ kelas gas) dalam 10 \emph{batch} kronologis selama 36~bulan. Untuk menjamin evaluasi bebas kebocoran waktu:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Set Uji Beku (\texttt{Batch 8--10}, \jumlahBarisUji{} baris):} Dikunci dalam \texttt{hasil/manifes\_uji.json} pada komit Git awal \texttt{b06b067} (\texttt{T-VAL-02}) sebelum kode penyetelan model ditambahkan.
+  \item \textbf{Set Latih \& Nested CV Maju (\texttt{Batch 1--7}, \jumlahBarisLatih{} baris):} Enam lipatan validasi maju ($B_{1..t} \to B_{t+1}$) memilih regularisasi $\lambda^* = \regLduaTerbaik{}$ murni di lingkar dalam, dengan parameter pembaku dipasang hanya pada irisan latih (\texttt{T-VAL-01}, \texttt{T-VAL-03}).
+\end{enumerate}
+
+\subsection{Pemisahan Aliran Telemetri, Surat Mati, dan Data Sintetis (5C)}
+Di sisi platform, pesan MQTT pada ruang nama \texttt{iot5/\{tenant\}/\{device\_id\}/...} disaring berlapis oleh \texttt{ingestion\_service.py} dan SQLite: pesan yang gagal aturan skema V1--V6 dialihkan utuh ke tabel \texttt{surat\_mati}; duplikat \texttt{(device\_id, msg\_id)} ditolak oleh indeks \texttt{UNIQUE} (\texttt{T-DB-01}); sedangkan baris uji berpenanda \texttt{synthetic = 1} maupun nilai anomali V8 (\texttt{di\_luar\_rentang = 1}) disimpan untuk audit tetapi wajib disaring keluar dari perhitungan statistik Kelompok 2--6 (\texttt{T-STA-02}).
+
+% =========================================================================
+\section{Metode}
+% =========================================================================
+\subsection{Model Klasifikasi, Kuantisasi \texttt{int8}, dan \emph{Benchmark} Tiga Target (5A)}
+Setiap vektor fitur mentah $x \in \mathbb{R}^{\jumlahFiturAktif{}}$ dipetakan melalui pemampatan $\tilde{x}_j = \operatorname{sign}(x_j)\ln(1+|x_j|)$ dan pembakuan $z_j = (\tilde{x}_j - \mu_j)/\sigma_j$, lalu diklasifikasikan oleh model linier multinomial $u_c(z) = b_c + \sum_{j=1}^{\jumlahFiturAktif{}} W_{c,j} z_j$ dengan fungsi \emph{softmax} terstabilkan. Matriks bobot dikuantisasi secara simetris ke \texttt{int8} ($Q_{c,j} = \operatorname{clip}(\operatorname{round}(W_{c,j}/s_W), -127, 127)$, $s_W = \max|W|/127$) dan diekspor otomatis ke \texttt{esp32/src/model\_iot5.rs}.
+
+Pembandingan lintas-target dijalankan pada empat konfigurasi: \textbf{\texttt{F-PC}} (Python \texttt{float64} di PC), \textbf{\texttt{Q-PC}} (biner Rust \texttt{--release} \texttt{int8} di PC yang mengompilasi fungsi \texttt{inferensi\_int8} yang sama dengan firmware), \textbf{\texttt{Q-ESP}} (Embedded Rust \texttt{no\_std} pada papan fisik ESP32-S3 240~MHz), serta kandidat \textbf{\texttt{int16} luring} sebagai rujukan presisi skor (Tabel~\ref{tbl:numrepgab}).
+
+\begin{table}[htbp]
+\centering
+\caption{Konfigurasi numerik, ukuran koefisien bobot, dan kesepakatan prediksi pada 100 vektor acuan.}
+\label{tbl:numrepgab}
+\footnotesize
+\begin{tabular}{@{}llllrl@{}}
+\toprule
+\textbf{Konfigurasi} & \textbf{Fitur \& Scaler} & \textbf{Tipe Bobot} & \textbf{Akumulator} & \textbf{Memori Bobot} & \textbf{Setuju vs \texttt{F-PC}} \\
+\midrule
+\barisTabelRepresentasiNumerik
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Arsitektur Platform 5C: Broker ACL, Dasbor D1--D6, OTA A/B, dan Pipa PDF}
+\begin{enumerate}[noitemsep]
+  \item \textbf{Keamanan Broker \& Telemetri Cloud:} Konfigurasi \texttt{acl.conf} mengisolasi topik per perangkat dan menerapkan \texttt{deny write} pada \texttt{ota/offer} serta \texttt{ota/chunk}. Papan fisik \texttt{g05-esp32s3} mengirim telemetri nirkabel Wi-Fi ke ThingsBoard Cloud yang disinkronkan secara waktu-nyata ke dasbor lokal (\texttt{localhost:3000}) dan dasbor publik Vercel (\url{https://enose-robusta-dashboard5.vercel.app}).
+  \item \textbf{OTA Dua-Slot A/B \& Registri Server:} Papan ESP32-S3 memakai partisi \texttt{ota\_0}/\texttt{ota\_1} (masing-masing 3~MB) dengan mesin keadaan 10-keadaan (\texttt{ota\_fsm.rs}), verifikasi SHA-256 sebelum \emph{boot}, anti-\emph{downgrade}, dan \emph{rollback} \texttt{SELF\_TEST}, berpasangan dengan registri server \texttt{hasil/registri\_firmware.csv}.
+  \item \textbf{Otomasi Tiga Laporan \LaTeX{} Bebas Injeksi:} Skrip terpadu \texttt{tools/bangkit\_3\_laporan.py} dan \texttt{laporan\_otomatis/jalankan.ps1} membangkitkan grafik vektor PDF dari \texttt{dat/*.dat}, menyaring teks ke makro \texttt{nilai\_5a.tex} \& \texttt{nilai.tex} (\texttt{escape\_latex}), serta mengompilasi ketiga dokumen PDF tanpa \emph{shell-escape} (\texttt{T-SEC-01..03}).
+\end{enumerate}
+
+% =========================================================================
+\section{Hasil}
+% =========================================================================
+\subsection{Hasil Pelatihan Bebas Kebocoran dan Ketahanan \emph{Drift} Kelas 5A}
+Validasi maju 6 lipatan menghasilkan rerata Macro-F1 $\cvMacroFsatuRerata{} \pm \cvMacroFsatuSd{}$ (Gambar~\ref{fig:gab5acv}a). Evaluasi pada set uji beku \texttt{Batch~8--10} (\jumlahBarisUji{} baris) mencapai \textbf{Macro-F1 = \ujiMacroFsatu{}} dan \textbf{Balanced Accuracy = \ujiBalAcc{}}, dengan peluruhan terkendali dari Batch~8 (\texttt{0,7482}) ke Batch~10 (\texttt{0,6662}) akibat pergeseran sensor 15~bulan (Tabel~\ref{tbl:gabdrift} dan Gambar~\ref{fig:gab5acv}b).
+
+\begin{table}[htbp]
+\centering
+\caption{Peluruhan kinerja model pada set uji beku \texttt{Batch 8--10} terhadap jarak pergeseran waktu dari \texttt{Batch 7}.}
+\label{tbl:gabdrift}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Batch Uji} & \textbf{Jarak} & \textbf{Bulan Akuisisi} & \textbf{Sampel} & \textbf{Macro-F1} & \textbf{Balanced Acc} & \textbf{Accuracy} \\
+\midrule
+\barisTabelDriftBatch
+\midrule
+\textbf{Gabungan Uji} & \textbf{B8--B10} & \textbf{Bulan 22--36} & \textbf{\jumlahBarisUji{}} & \textbf{\ujiMacroFsatu{}} & \textbf{\ujiBalAcc{}} & \textbf{\ujiAccuracy{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{gbr/skor_per_lipatan.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{gbr/kinerja_jarak_batch.pdf}
+\caption[Validasi maju Nested CV dan peluruhan drift batch]{(Kiri) Skor per lipatan validasi maju Nested CV pada \texttt{Batch 1..7}; (Kanan) peluruhan kinerja pada set uji beku \texttt{Batch 8--10} seiring pergeseran waktu sensor.}
+\label{fig:gab5acv}
+\end{figure}
+
+\subsection{Hasil \emph{Benchmark} \texttt{F-PC} vs \texttt{Q-PC} vs \texttt{Q-ESP} (Kesetiaan Skor, Memori, \& Latensi)}
+Tabel~\ref{tbl:gabtiming} serta Gambar~\ref{fig:gabbench100} dan Gambar~\ref{fig:gabbenchlat} merangkum hasil \emph{benchmark} pengerahan model:
+\begin{itemize}[noitemsep]
+  \item \textbf{Kesetiaan Prediksi \& Skor:} \texttt{Q-PC} dan papan fisik \texttt{Q-ESP} sepakat \textbf{\paritasQpcQesp{}} (selisih maks \galatQpcQespMaks{}), sedangkan \texttt{Q-ESP} terhadap \texttt{F-PC} sepakat \textbf{\paritasFpcQesp{}} dengan galat skor rerata \galatRerataSeratus{} dan maksimum \textbf{\galatMaksSeratus{}} ($\le 0{,}02$). Satu-satunya perbedaan label terjadi pada sampel batas berkeyakinan rendah Vektor~\#10 (\texttt{idx=243}, skor $0{,}3043$ vs $0{,}3022$).
+  \item \textbf{Memori Koefisien vs.\ Citra Firmware:} Bobot model terkompresi $4\times$ menjadi \textbf{\bobotIntDelapanByte{}~byte} ($4{,}69\%$ anggaran 16~KB G3), terpisah dari citra biner aplikasi utuh sebesar \textbf{\citraFirmwareByte{}~byte}.
+  \item \textbf{Waktu Eksekusi:} Penghilangan beban interpreter Python membuat \texttt{Q-PC} (\latensiQpcMeanUs{}~$\mu$s) bekerja $\sim 26\times$ lebih cepat dari \texttt{F-PC} (\latensiFpcMeanUs{}~$\mu$s) di PC, sementara papan fisik \texttt{Q-ESP} ESP32-S3 240~MHz menuntaskan inferensi dalam median \textbf{\latensiQespMedianUs{}~$\mu$s} dan P95 \textbf{\latensiQespPsembilanlimaUs{}~$\mu$s} (\throughputQesp{}~prediksi/detik).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil utama \emph{benchmark} waktu eksekusi per inferensi ($\mu$s) antara \texttt{F-PC}, \texttt{Q-PC}, dan papan fisik \texttt{Q-ESP}.}
+\label{tbl:gabtiming}
+\scriptsize
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+\textbf{Konfigurasi} & \textbf{Lingkup Uji} & \textbf{Min} & \textbf{Mean} & \textbf{Med} & \textbf{P95} & \textbf{P99} & \textbf{Max} & \textbf{$\sigma$} & \textbf{Pred/s} \\
+\midrule
+\barisTabelTimingBenchmark
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{gbr/benchmark_100_vektor.pdf}
+\caption[Benchmark paritas skor 100 vektor F-PC vs Q-ESP]{Paritas skor probabilitas dan galat mutlak per vektor antara \texttt{F-PC} dan papan fisik \texttt{Q-ESP} ESP32-S3.}
+\label{fig:gabbench100}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{gbr/benchmark_latensi_sistem.pdf}
+\caption[Benchmark latensi dan memori F-PC vs Q-PC vs Q-ESP]{Perbandingan latensi eksekusi logaritmik dan jejak memori bobot koefisien model.}
+\label{fig:gabbenchlat}
+\end{figure}
+
+\subsection{Hasil Operasional Platform dan Enam Kelompok Statistik Kelas 5C}
+Seluruh enam kelompok statistik Tabel~12.1 panduan dihitung secara otomatis ke dalam \texttt{laporan\_otomatis/hasil/stat.json} (SHA-256: \texttt{\hashStatPendek{}}) dan disajikan pada Tabel~\ref{tbl:gabk1k2}--\ref{tbl:gabk6} serta Gambar~\ref{fig:gab5c1}--\ref{fig:gab5c2}:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Kelompok 1 (Kesehatan Penerimaan):} \pesanDiterima{} pesan diterima sah, \pesanDitolak{} pesan cacat masuk \texttt{surat\_mati} (\lajuPenolakan{}\%, mencakup kelima kode V1--V6), dan \pesanDuplikat{} duplikat QoS~1 ditapis oleh indeks \texttt{UNIQUE}.
+  \item \textbf{Kelompok 2 (Ketersediaan 3-Keadaan):} Memisahkan proporsi daring penuh (\texttt{g01-b01}: 100\%), luring pemberitahuan \texttt{shutdown} (\texttt{g01-b02}: 66,67\%), dan luring \emph{Last Will} (\texttt{g01-b03}: 0\%).
+  \item \textbf{Kelompok 3 (Sebaran Inferensi Tersaring):} \barisDipakai{} baris sah (\texttt{etanol}: 22, \texttt{aseton}: 8), dengan \barisDikecualikan{} baris sintetis/anomali dikecualikan secara otomatis.
+  \item \textbf{Kelompok 4 (Kelatenan Ujung-ke-Ujung):} Median \textbf{\latensiMedian{}~ms}, P95 \textbf{\latensiPsembilanlima{}~ms}, dan maksimum \textbf{\latensiMaks{}~ms} pada paket berpenanda \texttt{ts\_sync = true}.
+  \item \textbf{Kelompok 5 (Kampanye OTA):} Tercatat \kampanyeOtaBerhasil{} kampanye \texttt{CONFIRMED}, \kampanyeOtaRollback{} kampanye \texttt{ROLLED\_BACK} pasca-\texttt{SELF\_TEST}, 1 kampanye terdeteksi \textbf{MANDEK} ($>15$~menit), selaras dengan verifikasi OTA fisik nirkabel \texttt{v1.2.1} (Merah) $\to$ \texttt{v1.2.2} (Biru) di ThingsBoard Cloud.
+  \item \textbf{Kelompok 6 (Uji Hipotesis Antarperangkat):} Uji Mann-Whitney~U dua sisi terkoreksi Bonferroni pada firmware \texttt{1.2.1} menghasilkan \textbf{\ringkasanUjiAntar{}}, dengan catatan kehati-hatian terhadap potensi autokorelasi deret waktu sensor.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Kesehatan penerimaan per perangkat (Kelompok 1) dan ketersediaan waktu daring (Kelompok 2).}
+\label{tbl:gabk1k2}
+\footnotesize
+\begin{tabular}[t]{@{}lrrrr@{}}
+\toprule
+\textbf{Perangkat} & \textbf{Sah} & \textbf{Tolak} & \textbf{Dup} & \textbf{\% Tolak} \\
+\midrule
+\barisTabelPerPerangkat
+\bottomrule
+\end{tabular}\hspace{0.7cm}%
+\begin{tabular}[t]{@{}lrrr@{}}
+\toprule
+\textbf{Perangkat} & \textbf{\% Daring} & \textbf{Ep.} & \textbf{Luring (s)} \\
+\midrule
+\barisTabelKetersediaan
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Rekapitulasi kampanye OTA (Kelompok 5) dan hasil uji hipotesis Mann-Whitney U (Kelompok 6).}
+\label{tbl:gabk6}
+\scriptsize
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Kelompok 5 --- Ringkasan Kampanye OTA Platform:}} \\
+\textbf{Kampanye} & \textbf{Sasaran} & \textbf{Berhasil} & \textbf{Rollback} & \textbf{Gagal} & \textbf{Menggantung} & \textbf{Status Terminal} \\
+\midrule
+\barisTabelKampanyeOta
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Kelompok 6 --- Pembandingan Antarperangkat (Mann-Whitney U Dua Sisi + Bonferroni + Bootstrap CI 95\%):}} \\
+\textbf{Versi FW} & \textbf{Pasangan} & \textbf{$n_1 / n_2$} & \textbf{Nilai-$p$} & \textbf{$p$ Bonf.} & \textbf{Efek $r$} & \textbf{Bootstrap CI 95\%} \\
+\midrule
+\barisTabelUjiPasangan
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.54\textwidth]{gbr/penerimaan_waktu.pdf}\hfill
+\includegraphics[width=0.44\textwidth]{gbr/ketersediaan_perangkat.pdf}
+\caption[Kesehatan penerimaan dan ketersediaan perangkat 5C]{Grafik Kelompok 1 (penerimaan \& alasan surat mati) dan Kelompok 2 (proporsi daring 3-keadaan).}
+\label{fig:gab5c1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{gbr/latensi_cdf.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{gbr/ota_timeline.pdf}
+\caption[CDF kelatenan ujung-ke-ujung dan linimasa kampanye OTA]{Grafik Kelompok 4 (CDF kelatenan ujung-ke-ujung) dan Kelompok 5 (linimasa transisi keadaan OTA).}
+\label{fig:gab5c2}
+\end{figure}
+
+% =========================================================================
+\section{Pengujian dan Bukti Terpadu (Kelas 5A, 5C, \& Integrasi)}
+% =========================================================================
+Tabel~\ref{tbl:matriksgab} merangkum status verifikasi gabungan Lampiran~C.1 (Kelas~5A), Lampiran~C.2 (Kelas~5C), dan Lampiran~C.3 (Integrasi).
+
+\begin{longtable}{@{}p{2.3cm}p{4.6cm}p{5.3cm}p{1.6cm}@{}}
+\caption{Matriks verifikasi pengujian gabungan Kelas 5A dan Kelas 5C.}
+\label{tbl:matriksgab}\\
+\toprule
+\textbf{Kelompok Uji} & \textbf{Sasaran Verifikasi} & \textbf{Bukti Artefak Terukur} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kelompok Uji} & \textbf{Sasaran Verifikasi} & \textbf{Bukti Artefak Terukur} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{T-DAT-01..02} & Checksum SHA-256 \& Kartu Data D2 & \texttt{data/checksums.sha256}, \texttt{kartu\_data\_D2.md} (\jumlahBarisTotal{} baris) & LULUS \\
+\texttt{T-VAL-01..04} & Anti-kebocoran, Git beku, Nested CV & \texttt{pytest} lulus, komit \texttt{b06b067}, \texttt{seed=\seedEksperimen{}} identik & LULUS \\
+\texttt{T-QNT-01..02} & Kuantisasi \texttt{int8} otomatis $\le 0{,}02$ & \texttt{model\_iot5.rs} (\bobotIntDelapanByte{}~B), maks $|\Delta p| = \selisihMaksUjiPenuh{}$ & LULUS \\
+\texttt{T-INF-01..03} & Paritas 100 vektor \& 1.000 latensi papan & \texttt{Q-ESP}=\paritasFpcQesp{} (\galatMaksSeratus{}), median \latensiQespMedianUs{}~$\mu$s & LULUS \\
+\texttt{T-RPL / MQTT} & Mode \texttt{replay}, LWT, 9 medan v1.0 & \texttt{replay\_hasil.csv}, 46 paket nyata ESP32 (0 ditolak) & LULUS \\
+\texttt{T-OTA-01..07} & OTA Wi-Fi Cloud + SHA-256 + rollback & \texttt{v1.2.1}$\to$\texttt{v1.2.2} (Merah$\to$Biru) + \texttt{ota\_status\_*.log} & LULUS \\
+\texttt{T-ING-01..05} & Validasi V1--V6 \& tabel \texttt{surat\_mati} & \texttt{surat\_mati\_contoh.csv} (5 alasan penolakan lengkap) & LULUS \\
+\texttt{T-DB-01..03} & Dedup \texttt{UNIQUE}, filter sintetis, indeks & \texttt{bukti\_dedup.log} (5 duplikat dibuang), respons $<50$~ms & LULUS \\
+\texttt{T-DSH-01..03} & Dasbor D1--D6, 3 keadaan, OTA mandek & Lokal \texttt{:3000}, \texttt{:8050}, \& Vercel Cloud aktif & LULUS \\
+\texttt{T-OTS-01..03} & Manifes, potongan base64, log rollback & \texttt{hasil/registri\_firmware.csv} (\texttt{CONFIRMED} \& \texttt{ROLLED\_BACK}) & LULUS \\
+\texttt{T-STA / REP} & 6 statistik, Mann-Whitney, determinisme & \texttt{stat.json} (\texttt{\hashStatPendek{}}), 3 laporan PDF otomatis & LULUS \\
+\texttt{T-SEC-01..04} & Anti-injeksi \LaTeX{}/XSS, ACL, 0 rahasia & \texttt{verifikasi\_5c.py} lulus 100\%, 0 bocor token di Git & LULUS \\
+\texttt{T-LIV-01} & Rangkaian sensor analog eksternal & Dikecualikan sesuai lingkup pengerahan arsip ZIP & DIKECUALIKAN \\
+\end{longtable}
+
+% =========================================================================
+\section{Keterbatasan dan Butir Belum Selesai}
+% =========================================================================
+\begin{enumerate}[noitemsep]
+  \item \textbf{Lingkup Akuisisi Sensor Fisik (\texttt{T-LIV-01}):} Sistem difokuskan pada otomatisasi pelatihan dari unggahan arsip \texttt{.zip}, pembandingan kesetiaan numerik dan latensi \texttt{F-PC} vs \texttt{Q-PC} vs \texttt{Q-ESP}, serta telemetri mode \texttt{replay} dan OTA nirkabel tanpa merakit rangkaian sensor gas analog eksternal.
+  \item \textbf{Jalur Broker Lapangan vs.\ Sidang Maraton Mosquitto (\texttt{I1--I6}):} Operasional nirkabel ESP32-S3 berjalan aktif melalui ThingsBoard Cloud yang terhubung ke dasbor lokal maupun Vercel; pengujian maraton 30~menit multi-perangkat langsung di atas daemon Mosquitto lokal dicatat jujur untuk sesi pemeriksaan lintas-kelas.
+  \item \textbf{Interpretasi Latensi \& Statistik Deret Waktu:} Latensi \latensiQespMedianUs{}~$\mu$s pada ESP32-S3 merepresentasikan komputasi inferensi murni pada tembolok instruksi panas, sedangkan uji Mann-Whitney~U Kelompok~6 ditafsirkan bersama ukuran efek~$r$ dan CI~95\% mengingat adanya potensi autokorelasi deret waktu.
+\end{enumerate}
+
+% =========================================================================
+\section{Pernyataan Integritas}
+% =========================================================================
+Kami menyatakan dengan sesungguhnya bahwa seluruh kode perangkat tepi Kelas~5A, layanan platform Kelas~5C, skrip \emph{benchmark} PC vs.\ ESP32-S3, serta ketiga pipa laporan \LaTeX{} otomatis ini merupakan karya yang kami pahami sepenuhnya; seluruh angka berasal dari eksekusi program dan perangkat keras nyata tanpa pemalsuan maupun kebocoran data uji; mode \texttt{replay} dan data \texttt{synthetic} ditandai secara jujur; tidak ada kredensial rahasia di dalam repositori publik; serta seluruh rujukan ilmiah~\cite{ziyatdinov2015,vergara2012,rodriguez2014,fonollosa2015,uci_d2} dikutip dengan batas klaim yang semestinya.
+
+\vspace{0.4cm}
+\noindent Surabaya, Desember 2026\\[0.25em]
+\textbf{Kelompok 4 --- Kolaborasi Terintegrasi Kelas 5A \& Kelas 5C}\\
+Febri Firmansyah (2042241103) \quad $\cdot$ \quad Rahma Putra Prasetya (2042241123) \quad $\cdot$ \quad Tim Platform Kelas 5C
+
+\bibliographystyle{plainnat}
+\bibliography{referensi}
+
+\end{document}

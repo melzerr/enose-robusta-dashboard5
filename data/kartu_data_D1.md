@@ -4,7 +4,7 @@
 - **Tautan UCI:** `https://archive.ics.uci.edu/dataset/308/gas+sensor+array+under+flow+modulation`
 - **DOI:** `10.24432/C5BG7G`
 - **Lisensi:** CC BY 4.0 (Donatur: Ziyatdinov & Fonollosa, 2014)
-- **Tanggal Pemeriksaan:** 2026-12-17T16:21:02Z
+- **Tanggal Pemeriksaan:** 2026-12-19T08:38:01Z
 - **K2. Berkas Utama:** `features.csv` (lihat hash lengkap di `data/checksums.sha256`)
 - **K3. Jumlah Seri Waktu Terbaca (Hitungan Sendiri):** 58 baris (metadata UCI: 58 seri waktu; selisih: 0)
 - **K4. Kolom:** 7 kolom metadata (`exp, batch, ace_conc, eth_conc, gas, lab, col`) + 432 fitur numerik 16 sensor Figaro TGS; target klasifikasi: `lab` (12 kelas); pengenal kelompok: `batch`.

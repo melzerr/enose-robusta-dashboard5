@@ -1,5 +1,5 @@
 // DIBANGKITKAN OTOMATIS OLEH tools/ekspor_bobot.py -- JANGAN DIEDIT MANUAL.
-// sumber_model : hasil/model_P2.json
+// sumber_model : D:/IOT/TERBARU/electronic-nose-dashboard radikoncetttt/electronic-nose-dashboard/hasil/model_P2.json
 // sha256_model : e6854bef719877e4a7fbf4a1940a873d503afb248f03e5d0d0e750a7503b5199
 // seed         : 20262027
 // skema        : int8 simetris, satu skala per lapis

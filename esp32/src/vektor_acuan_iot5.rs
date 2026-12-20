@@ -1,5 +1,5 @@
 // DIBANGKITKAN OTOMATIS OLEH tools/buat_vektor_acuan.py -- JANGAN DIEDIT MANUAL.
-// sumber_csv : hasil/vektor_acuan.csv
+// sumber_csv : D:/IOT/TERBARU/electronic-nose-dashboard radikoncetttt/electronic-nose-dashboard/hasil/vektor_acuan.csv
 // sha256_csv : 52126f17b7d1c0ca687b96876a17ebca582d9fac220a5b70d71de08309d9b6c2
 // jumlah     : 100 vektor uji dari himpunan uji beku D2 (B8..B10)
 

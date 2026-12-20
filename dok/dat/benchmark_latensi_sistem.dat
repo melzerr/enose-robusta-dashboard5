@@ -1,0 +1,4 @@
+# idx konfigurasi mean_us p95_us p99_us max_us throughput_pred_s
+1 F-PC_Python 31.324 37.200 120.509 5496.100 31924.7
+2 Q-PC_Rust 1.184 1.300 2.100 43.400 844259.5
+3 Q-ESP_ESP32S3 273.990 274.000 277.040 377.000 3649.8

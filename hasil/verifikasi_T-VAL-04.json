@@ -2,9 +2,8 @@
   "kode": "T-VAL-04",
   "seed": 20262027,
   "identik": true,
-  "status": "LULUS",
-  "sha256_jalan_1": "f0b17bd58688a35580ebb6b115127030a51c6d9451eeb5aa87d2db667c8e0e68",
-  "sha256_jalan_2": "f0b17bd58688a35580ebb6b115127030a51c6d9451eeb5aa87d2db667c8e0e68",
+  "sha256_jalan_1": "1fc254b5f86536bbfcdbc1cd65f95da5a4d5fd0cdbedaa72ac9fde331f33a7ff",
+  "sha256_jalan_2": "1fc254b5f86536bbfcdbc1cd65f95da5a4d5fd0cdbedaa72ac9fde331f33a7ff",
   "macro_f1_jalan_1": 0.674317,
   "macro_f1_jalan_2": 0.674317
 }

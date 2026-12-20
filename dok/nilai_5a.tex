@@ -1,0 +1,57 @@
+% DIBANGKITKAN OTOMATIS OLEH tools/bangkit_nilai_5a.py -- JANGAN DIEDIT MANUAL.
+% sha256 metrik_P2.json : 23df29a42770ace5ccaa8e40afc7b5ea9e8a2220918a08f1c329f82ca99b7fd2
+% sha256 benchmark_json : 3f2f0c19af13cfcac5f260fd0dea52747e44930f99b2bc12709bacd30cf6fc3c
+\newcommand{\waktuBangkitLimaA}{2026-12-20T10:58:07Z}
+\newcommand{\datasetAktif}{D2}
+\newcommand{\tugasAktif}{P2}
+\newcommand{\jumlahFiturAktif}{128}
+\newcommand{\jumlahKelasAktif}{6}
+\newcommand{\jumlahBarisTotal}{13,910}
+\newcommand{\jumlahBarisLatih}{9,546}
+\newcommand{\jumlahBarisUji}{4,364}
+\newcommand{\seedEksperimen}{20262027}
+\newcommand{\regLduaTerbaik}{0.01}
+\newcommand{\cvMacroFsatuRerata}{0.7778}
+\newcommand{\cvMacroFsatuSd}{0.1293}
+\newcommand{\cvBalAccRerata}{0.8413}
+\newcommand{\cvBalAccSd}{0.0840}
+\newcommand{\cvBaselineRerata}{0.6826}
+\newcommand{\ujiMacroFsatu}{0.6743}
+\newcommand{\ujiBalAcc}{0.6566}
+\newcommand{\ujiAccuracy}{0.6570}
+\newcommand{\ujiMacroPrec}{0.7262}
+\newcommand{\baseUjiMacroFsatu}{0.4250}
+\newcommand{\baseUjiBalAcc}{0.4314}
+\newcommand{\baseUjiAccuracy}{0.4345}
+\newcommand{\bobotFloatByte}{3,072}
+\newcommand{\bobotIntEnambelasByte}{1,536}
+\newcommand{\bobotIntDelapanByte}{768}
+\newcommand{\citraFirmwareByte}{729,520}
+\newcommand{\intDelapanMacroFsatu}{0.6714}
+\newcommand{\intDelapanBalAcc}{0.6534}
+\newcommand{\intDelapanAcc}{0.6540}
+\newcommand{\selisihMaksUjiPenuh}{0.019117}
+\newcommand{\selisihRerataUjiPenuh}{0.000640}
+\newcommand{\bedaLabelUjiPenuh}{25}
+\newcommand{\paritasFpcQesp}{99/100}
+\newcommand{\paritasQpcQesp}{100/100}
+\newcommand{\galatRerataSeratus}{0.001550}
+\newcommand{\galatMaksSeratus}{0.005071}
+\newcommand{\galatQpcQespMaks}{0.0000005}
+\newcommand{\galatIntEnambelasRerata}{0.000009}
+\newcommand{\galatIntEnambelasMaks}{0.000024}
+\newcommand{\latensiFpcMeanUs}{31.32}
+\newcommand{\latensiQpcMeanUs}{1.184}
+\newcommand{\latensiQespMedianUs}{274.0}
+\newcommand{\latensiQespPsembilanlimaUs}{274.0}
+\newcommand{\latensiQespMaksUs}{377.0}
+\newcommand{\throughputQesp}{3,649.8}
+\newcommand{\hashMetrikLimaA}{23df29a42770ace5ccaa8e40...}
+\newcommand{\hashBenchmarkLimaA}{3f2f0c19af13cfcac5f260fd...}
+\newcommand{\barisTabelLipatanCv}{Lipatan 1 & Batch 2 & 0.1 & 0.6714 & 0.8087 & 0.5554 \\ Lipatan 2 & Batch 3 & 0.01 & 0.7586 & 0.8064 & 0.9121 \\ Lipatan 3 & Batch 4 & 1.0 & 0.6865 & 0.7627 & 0.6865 \\ Lipatan 4 & Batch 5 & 0.01 & 0.9821 & 0.9805 & 0.7508 \\ Lipatan 5 & Batch 6 & 0.01 & 0.6798 & 0.7836 & 0.5561 \\ Lipatan 6 & Batch 7 & 0.01 & 0.8881 & 0.9057 & 0.6349 \\}
+\newcommand{\barisTabelDriftBatch}{B8 & + & -- & 294 & 0.7482 & 0.8230 & 0.6599 \\ B9 & + & -- & 470 & 0.6660 & 0.6909 & 0.6702 \\ B10 & + & -- & 3600 & 0.6662 & 0.6550 & 0.6550 \\}
+\newcommand{\barisTabelPerKelasUji}{Etanol & 691 & 73.55\% & 53.11\% & 61.68\% \\ Etilena & 685 & 99.42\% & 75.04\% & 85.52\% \\ Amonia & 740 & 99.83\% & 77.57\% & 87.30\% \\ Asetaldehida & 708 & 41.06\% & 51.27\% & 45.60\% \\ Aseton & 821 & 78.66\% & 62.85\% & 69.87\% \\ Toluena & 719 & 43.23\% & 74.13\% & 54.61\% \\}
+\newcommand{\barisTabelKlasifikasiSeratus}{F-PC (Python Float PC) & 100 & 65.00\% & 73.65\% & 78.92\% & 73.65\% & 74.35\% \\ Q-PC (Rust int8 PC) & 100 & 64.00\% & 72.37\% & 78.69\% & 72.37\% & 73.43\% \\ Q-ESP (Rust int8 ESP32-S3) & 100 & 64.00\% & 72.37\% & 78.69\% & 72.37\% & 73.43\% \\ Kandidat int16 (Studi Luring) & 100 & 65.00\% & 73.65\% & 78.92\% & 73.65\% & 74.35\% \\}
+\newcommand{\barisTabelRepresentasiNumerik}{F-PC (Python Float) & float64 & float64 / float32 & float64 & 3,072~B & Reference (100/100) \\ Q-PC (Rust PC int8) & float32 & int8 simetris & float32 (no\_std core) & 768~B & 99/100 \\ Q-ESP (ESP32-S3 int8) & float32 & int8 simetris & float32 (Xtensa FPU) & 768~B & 99/100 \\ Offline int16 candidate & float32 & int16 simetris & float64 (offline study) & 1,536~B & 100/100 \\}
+\newcommand{\barisTabelTimingBenchmark}{F-PC Kasus A (Vektor \#1) & PC Python float64 (10.000x) & 19.90 & 31.324 & 24.40 & 37.20 & 120.51 & 5496.1 & 101.713 & 31,924.7 \\ F-PC Kasus B (Vektor \#100) & PC Python float64 (10.000x) & 19.70 & 42.943 & 24.80 & 46.00 & 154.21 & 41086.0 & 597.312 & 23,286.9 \\ Q-PC Kasus A (Vektor \#1) & PC Rust --release int8 (10.000x) & 1.00 & 1.184 & 1.10 & 1.30 & 2.10 & 43.4 & 0.714 & 844,259.5 \\ Q-PC Kasus B (Vektor \#100) & PC Rust --release int8 (10.000x) & 1.00 & 1.441 & 1.10 & 1.40 & 2.80 & 1998.5 & 20.095 & 693,899.9 \\ Q-ESP Papan Fisik (Warm) & ESP32-S3 240 MHz int8 (1.000x) & 273.00 & 273.990 & 274.00 & 274.00 & 277.04 & 377.0 & 3.944 & 3,649.8 \\}
+\newcommand{\barisTabelVektorTerpilih}{\#1 (\texttt{idx=0}, B8) & Asetaldehida & Asetaldehida (0.5782) & Asetaldehida (0.5771) & Asetaldehida (0.5771) & 0.001059 & Cocok \\ \#14 (\texttt{idx=250}, B8) & Etanol & Etanol (0.8509) & Etanol (0.8503) & Etanol (0.8503) & 0.000582 & Cocok \\ \#66 (\texttt{idx=2550}, B10) & Etanol & Etanol (0.4320) & Etanol (0.4370) & Etanol (0.4370) & 0.005071 & Cocok \\ \#10 (\texttt{idx=243}, B8) & Etilena & Etilena (0.3043) & Asetaldehida (0.3022) & Asetaldehida (0.3022) & 0.002140 & \textbf{Beda Batas} \\ \#100 (\texttt{idx=4250}, B10) & Asetaldehida & Asetaldehida (0.4926) & Asetaldehida (0.4914) & Asetaldehida (0.4914) & 0.001254 & Cocok \\}

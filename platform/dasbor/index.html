@@ -1226,6 +1226,93 @@
       </header>
 
       <!-- =========================================================
+           PUSAT LAPORAN PDF OTOMATIS LATEX (3 TOMBOL: 5A, 5C, GABUNGAN)
+           ========================================================= -->
+      <section class="glass-card iot5-card" id="panelAutoReports" style="border: 1px solid rgba(56, 189, 248, 0.38); background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(17, 24, 39, 0.95));">
+        <div class="iot5-card-head" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 class="iot5-card-title" style="font-size:1.02rem;color:#f8fafc;">📄 Pusat Laporan PDF Otomatis LaTeX (Templat Vokasi ITS • Grafik Vektor • Benchmark &amp; 6 Statistik)</h3>
+            <div style="font-size:0.73rem;color:#94a3b8;margin-top:3px;">
+              Dikompilasi asli dari <code>.tex</code> + <code>nilai_5a.tex</code> + <code>nilai.tex</code> + 10 grafik vektor <code>.pdf</code> (otomatis ikut terbarui setiap unggah ZIP dataset baru di localhost:3000).
+            </div>
+          </div>
+          <span class="iot5-pill" style="background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-weight:700;" id="autoReportCompilerBadge">LaTeX Asli • Bebas Shell-Escape (T-SEC-03)</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px;margin-top:8px;">
+          <!-- TOMBOL 1: KELAS 5A -->
+          <div style="background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="color:#38bdf8;font-size:0.86rem;">📘 1. Laporan Otomatis Kelas 5A</strong>
+                <span class="iot5-tag" id="metaReport5a">PDF LaTeX</span>
+              </div>
+              <p style="margin:6px 0 0 0;font-size:0.72rem;color:#cbd5e1;line-height:1.45;">
+                Kelompok 4 (5A) • Pelatihan Bebas Kebocoran, <b>Benchmark F-PC vs Q-PC vs Q-ESP</b>, OTA A/B SHA-256, &amp; Lampiran 100 Vektor Acuan.
+              </p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button type="button" class="btn btn-primary-gradient btn-gen-auto-report" data-target="5a" id="btnGenReport5a" style="width:100%;padding:8px 12px;font-size:0.78rem;font-weight:700;justify-content:center;">
+                ⚡ Otomatis Kelas 5A (Bangkitkan &amp; Unduh PDF)
+              </button>
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;">
+                <a href="/reports/Laporan_Otomatis_Kelas_5A.pdf" target="_blank" rel="noopener" id="lnkPdf5a" style="color:#38bdf8;text-decoration:none;">📥 Buka PDF Langsung</a>
+                <a href="/reports/laporan_5a.tex" target="_blank" rel="noopener" id="lnkTex5a" style="color:#94a3b8;text-decoration:none;">📜 Sumber laporan_5a.tex</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOMBOL 2: KELAS 5C -->
+          <div style="background:rgba(15,23,42,0.82);border:1px solid rgba(16,185,129,0.38);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="color:#34d399;font-size:0.86rem;">📗 2. Laporan Otomatis Kelas 5C</strong>
+                <span class="iot5-tag" id="metaReport5c">PDF LaTeX</span>
+              </div>
+              <p style="margin:6px 0 0 0;font-size:0.72rem;color:#cbd5e1;line-height:1.45;">
+                Platform IoT 5C • Broker ACL, Ingestion V1–V8 &amp; Surat Mati, Dasbor D1–D6, Server OTA, &amp; <b>6 Kelompok Statistik + Mann-Whitney U</b>.
+              </p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button type="button" class="btn btn-emerald btn-gen-auto-report" data-target="5c" id="btnGenReport5c" style="width:100%;padding:8px 12px;font-size:0.78rem;font-weight:700;justify-content:center;background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:none;">
+                ⚡ Otomatis Kelas 5C (Bangkitkan &amp; Unduh PDF)
+              </button>
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;">
+                <a href="/reports/Laporan_Otomatis_Kelas_5C.pdf" target="_blank" rel="noopener" id="lnkPdf5c" style="color:#34d399;text-decoration:none;">📥 Buka PDF Langsung</a>
+                <a href="/reports/laporan_5c.tex" target="_blank" rel="noopener" id="lnkTex5c" style="color:#94a3b8;text-decoration:none;">📜 Sumber laporan_5c.tex</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOMBOL 3: GABUNGAN 5A & 5C -->
+          <div style="background:rgba(15,23,42,0.82);border:1px solid rgba(245,158,11,0.42);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="color:#fbbf24;font-size:0.86rem;">📙 3. Laporan Otomatis Gabungan (5A &amp; 5C)</strong>
+                <span class="iot5-tag" id="metaReportGabungan">PDF LaTeX</span>
+              </div>
+              <p style="margin:6px 0 0 0;font-size:0.72rem;color:#cbd5e1;line-height:1.45;">
+                Laporan Kolaboratif Penuh • Integrasi Edge-to-Cloud, Matriks RACI, Benchmark TinyML ESP32-S3, D1–D6, Kampanye OTA &amp; 6 Statistik.
+              </p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button type="button" class="btn btn-gen-auto-report" data-target="gabungan" id="btnGenReportGabungan" style="width:100%;padding:8px 12px;font-size:0.78rem;font-weight:700;justify-content:center;background:linear-gradient(90deg,#d97706,#f59e0b);color:#0f172a;border:none;border-radius:8px;cursor:pointer;">
+                ⚡ Otomatis Gabungan 5A &amp; 5C (Bangkitkan &amp; Unduh PDF)
+              </button>
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;">
+                <a href="/reports/Laporan_Otomatis_Gabungan_5A_5C.pdf" target="_blank" rel="noopener" id="lnkPdfGabungan" style="color:#fbbf24;text-decoration:none;">📥 Buka PDF Langsung</a>
+                <a href="/reports/laporan_gabungan.tex" target="_blank" rel="noopener" id="lnkTexGabungan" style="color:#94a3b8;text-decoration:none;">📜 Sumber laporan.tex</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="autoReportLiveMsg" class="font-mono" style="margin-top:8px;font-size:0.71rem;color:#94a3b8;padding:6px 10px;background:rgba(2,6,23,0.55);border-radius:6px;">
+          Siap mengunduh 3 laporan PDF LaTeX asli (5A, 5C, dan Gabungan). Di <code>localhost:3000</code> tombol juga memicu kompilasi ulang LaTeX langsung.
+        </div>
+      </section>
+
+      <!-- =========================================================
            PANEL WAJIB KELAS 5C: D1 (3-KEADAAN), D2 (FIRMWARE), D4 (OTA)
            ========================================================= -->
       <section class="glass-card iot5-card" id="panelD1D2D4">
@@ -1273,6 +1360,24 @@
         <div style="font-size:0.72rem;color:#94a3b8;">
           <span style="margin-right:6px;">Firmware siap uji di <code>firmware/bin/</code>:</span>
           <span id="d4OtaBins">Memuat...</span>
+        </div>
+        <div style="margin-top:10px;overflow-x:auto;">
+          <div style="font-size:0.72rem;font-weight:700;color:#cbd5e1;margin-bottom:4px;">📋 Registri Firmware &amp; Riwayat Kampanye OTA Kelas 5C (<code>hasil/registri_firmware.csv</code> • T-OTS-01..03)</div>
+          <table class="iot5-table">
+            <thead>
+              <tr>
+                <th>Kampanye ID</th>
+                <th>Versi (Kode)</th>
+                <th style="text-align:right;">Ukuran</th>
+                <th>SHA-256</th>
+                <th>Status Terminal</th>
+                <th>Catatan Kampanye / Rollback</th>
+              </tr>
+            </thead>
+            <tbody id="d4OtaCampaignsBody">
+              <tr><td colspan="6" style="text-align:center;color:#64748b;">Memuat registri kampanye OTA...</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -1418,6 +1523,157 @@
       </div>
 
       <!-- =========================================================
+           BENCHMARK PENGERAHAN KELAS 5A: F-PC vs Q-PC vs Q-ESP (ESP32-S3)
+           ========================================================= -->
+      <section class="glass-card iot5-card" id="panelBenchmark5A" style="border:1px solid rgba(168,85,247,0.32);">
+        <div class="iot5-card-head" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 class="iot5-card-title">⚡ Benchmark Pengerahan TinyML Kelas 5A: <code>F-PC</code> (Python) vs <code>Q-PC</code> (Rust PC) vs <code>Q-ESP</code> (ESP32-S3 Fisik)</h3>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">
+              Memisahkan kesetiaan numerik kuantisasi <code>int8</code> dari beban perangkat lunak &amp; perangkat keras pada 100 vektor acuan deterministik.
+            </div>
+          </div>
+          <span class="iot5-tag" id="benchParityBadge" style="color:#c084fc;">Q-PC == Q-ESP: 100/100 • F-PC == Q-ESP: 99/100</span>
+        </div>
+
+        <div class="iot5-kpi-row">
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">F-PC (Python Float PC)</span>
+            <span class="iot5-kpi-v" style="color:#38bdf8;" id="benchFpcMean">31.32 µs</span>
+          </div>
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">Q-PC (Rust --release PC)</span>
+            <span class="iot5-kpi-v" style="color:#34d399;" id="benchQpcMean">1.184 µs</span>
+          </div>
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">Q-ESP (ESP32-S3 240 MHz)</span>
+            <span class="iot5-kpi-v" style="color:#fbbf24;" id="benchQespMed">274.0 µs</span>
+          </div>
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">Galat Skor Maks |Δp|</span>
+            <span class="iot5-kpi-v" style="color:#c084fc;" id="benchMaxDiff">0.005071</span>
+          </div>
+        </div>
+
+        <div class="iot5-grid-2" style="margin-top:8px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#cbd5e1;">⏱️ Latensi Eksekusi per Inferensi (Skala Log, µs)</span>
+              <button type="button" class="btn btn-outline btn-dl-chart" data-chart="gpChartBenchTiming" data-filename="benchmark_latensi_sistem.png" style="padding:3px 8px;font-size:0.66rem;">⬇ PNG</button>
+            </div>
+            <div class="gp-chart-box"><canvas id="gpChartBenchTiming"></canvas></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#cbd5e1;">🎯 Galat Skor |F-PC − Q-ESP| pada 100 Vektor vs Ambang 0,02</span>
+              <button type="button" class="btn btn-outline btn-dl-chart" data-chart="gpChartBenchError" data-filename="benchmark_100_vektor.png" style="padding:3px 8px;font-size:0.66rem;">⬇ PNG</button>
+            </div>
+            <div class="gp-chart-box"><canvas id="gpChartBenchError"></canvas></div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;overflow-x:auto;">
+          <table class="iot5-table">
+            <thead>
+              <tr>
+                <th>Konfigurasi Sistem</th>
+                <th>Representasi Bobot &amp; Memori</th>
+                <th style="text-align:right;">Min (µs)</th>
+                <th style="text-align:right;">Mean (µs)</th>
+                <th style="text-align:right;">Median (µs)</th>
+                <th style="text-align:right;">P95 (µs)</th>
+                <th style="text-align:right;">P99 (µs)</th>
+                <th style="text-align:right;">Throughput</th>
+                <th>Setuju vs F-PC</th>
+              </tr>
+            </thead>
+            <tbody id="benchTimingTableBody">
+              <tr><td colspan="9" style="text-align:center;color:#64748b;">Memuat tabel benchmark F-PC vs Q-PC vs Q-ESP...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           OTOMASI 6 KELOMPOK STATISTIK & UJI HIPOTESIS KELAS 5C (TABEL 12.1)
+           ========================================================= -->
+      <section class="glass-card iot5-card" id="panelStatistik5C" style="border:1px solid rgba(16,185,129,0.34);">
+        <div class="iot5-card-head" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 class="iot5-card-title">📊 Otomasi 6 Kelompok Statistik &amp; Uji Hipotesis Kelas 5C (<code>stat.json</code> → <code>nilai.tex</code>)</h3>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">
+              Menyaring keluar data <code>synthetic=1</code> &amp; <code>di_luar_rentang=1</code> (V8), menghitung K1–K6 secara deterministik, dan mencegah injeksi LaTeX (<code>T-SEC-01</code>).
+            </div>
+          </div>
+          <span class="iot5-tag" id="stat5cHashBadge" style="color:#34d399;">T-REP-02 Deterministik</span>
+        </div>
+
+        <div class="iot5-kpi-row">
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">Baris Sah Dipakai (K3)</span>
+            <span class="iot5-kpi-v" style="color:#34d399;" id="stat5cRowsUsed">30</span>
+          </div>
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">Sintetis &amp; V8 Disaring</span>
+            <span class="iot5-kpi-v" style="color:#fbbf24;" id="stat5cRowsExcl">2</span>
+          </div>
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">Latensi Med / P95 (K4)</span>
+            <span class="iot5-kpi-v" style="color:#38bdf8;font-size:0.86rem;" id="stat5cLatency">155.0 / 187.8 ms</span>
+          </div>
+          <div class="iot5-kpi">
+            <span class="iot5-kpi-k">Mann-Whitney U (K6)</span>
+            <span class="iot5-kpi-v" style="color:#c084fc;font-size:0.82rem;" id="stat5cPval">p=0.00002 • r=0.911</span>
+          </div>
+        </div>
+
+        <div class="iot5-grid-2" style="margin-top:8px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#cbd5e1;">🛡️ K1: Kesehatan Penerimaan &amp; Alasan Surat Mati (<code>penerimaan_waktu.gp</code>)</span>
+              <button type="button" class="btn btn-outline btn-dl-chart" data-chart="gpChart5cReception" data-filename="penerimaan_waktu_5c.png" style="padding:3px 8px;font-size:0.66rem;">⬇ PNG</button>
+            </div>
+            <div class="gp-chart-box"><canvas id="gpChart5cReception"></canvas></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#cbd5e1;">📡 K2: Ketersediaan 3-Keadaan Perangkat (<code>ketersediaan.gp</code>)</span>
+              <button type="button" class="btn btn-outline btn-dl-chart" data-chart="gpChart5cAvailability" data-filename="ketersediaan_perangkat_5c.png" style="padding:3px 8px;font-size:0.66rem;">⬇ PNG</button>
+            </div>
+            <div class="gp-chart-box"><canvas id="gpChart5cAvailability"></canvas></div>
+          </div>
+        </div>
+
+        <div class="iot5-grid-2" style="margin-top:10px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#cbd5e1;">⏱️ K4: CDF Kelatenan Ujung-ke-Ujung (<code>latensi_cdf.gp</code>)</span>
+              <button type="button" class="btn btn-outline btn-dl-chart" data-chart="gpChart5cLatencyCdf" data-filename="latensi_cdf_5c.png" style="padding:3px 8px;font-size:0.66rem;">⬇ PNG</button>
+            </div>
+            <div class="gp-chart-box"><canvas id="gpChart5cLatencyCdf"></canvas></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#cbd5e1;">🏷️ K3 &amp; K5: Sebaran Label Sah &amp; Hasil Kampanye OTA</span>
+              <button type="button" class="btn btn-outline btn-dl-chart" data-chart="gpChart5cOtaLabels" data-filename="sebaran_dan_ota_5c.png" style="padding:3px 8px;font-size:0.66rem;">⬇ PNG</button>
+            </div>
+            <div class="gp-chart-box"><canvas id="gpChart5cOtaLabels"></canvas></div>
+          </div>
+        </div>
+
+        <div class="iot5-grid-2" style="margin-top:10px;">
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px;font-size:0.73rem;color:#cbd5e1;line-height:1.5;">
+            <div style="font-weight:700;color:#34d399;margin-bottom:4px;">🔬 Kelompok 6: Uji Hipotesis Antarperangkat (Tabel 12.1)</div>
+            <div id="stat5cHypothesisBox">Memuat hasil uji Mann-Whitney U + Bonferroni + Bootstrap CI 95%...</div>
+          </div>
+          <div>
+            <div style="font-size:0.73rem;font-weight:700;color:#38bdf8;margin-bottom:4px;">📜 Makro Otomatis <code>laporan_otomatis/nilai.tex</code> (Anti-Injeksi LaTeX T-SEC-01)</div>
+            <pre class="code-viewer-pre" id="nilaiTexPre" style="max-height:165px;font-size:0.68rem;">Memuat nilai.tex...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
            VISUALISASI GRAFIK GNUPLOT & SEMUA HASIL PENGUJIAN (5A & 5C)
            ========================================================= -->
       <section class="glass-card iot5-card" id="panelGnuplotHeader" style="padding: 12px 18px !important;">
@@ -1512,10 +1768,10 @@
           <div style="max-height:300px;overflow-y:auto;">
             <table class="iot5-table">
               <thead>
-                <tr><th>#</th><th>Index Uji</th><th>Label Asli</th><th>Prediksi Model</th><th style="text-align:right;">Probabilitas Maks</th><th>Status</th></tr>
+                <tr><th>#</th><th>Idx &amp; Batch</th><th>Label Asli</th><th>F-PC (Python)</th><th>Q-PC (Rust PC)</th><th>Q-ESP (ESP32-S3)</th><th style="text-align:right;">|Δp|</th><th>Paritas</th></tr>
               </thead>
               <tbody id="allVectorsTableBody">
-                <tr><td colspan="6" style="text-align:center;color:#64748b;">Memuat...</td></tr>
+                <tr><td colspan="8" style="text-align:center;color:#64748b;">Memuat...</td></tr>
               </tbody>
             </table>
           </div>
@@ -2550,6 +2806,6 @@
   <script src="dataset/cluster_data.js?v=3.4"></script>
   <script src="script.js?v=5.3_vercel_zip"></script>
   <script src="history-view.js?v=1.4_modal"></script>
-  <script src="iot5_platform.js?v=2.0"></script>
+  <script src="iot5_platform.js?v=3.0_full_rev"></script>
 </body>
 </html>

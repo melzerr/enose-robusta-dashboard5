@@ -1,6 +1,6 @@
 # Kartu Data D2 — Gas Sensor Array Drift Dataset at Different Concentrations
 
-- **K1. Identitas & Lisensi:** Gas Sensor Array Drift Dataset at Different Concentrations | Tautan: https://archive.ics.uci.edu/dataset/270/gas+sensor+array+drift+dataset | DOI: `10.24432/C5MK6M` | Donatur: A. Vergara | Lisensi: CC BY 4.0 | Tanggal pemeriksaan: 2026-12-18
+- **K1. Identitas & Lisensi:** Gas Sensor Array Drift Dataset at Different Concentrations | Tautan: https://archive.ics.uci.edu/dataset/270/gas+sensor+array+drift+dataset | DOI: `10.24432/C5MK6M` | Donatur: A. Vergara | Lisensi: CC BY 4.0 | Tanggal pemeriksaan: 2026-12-19
 - **K2. Daftar Berkas & SHA-256 (`data/checksums.sha256`):**
 
 | Berkas | Ukuran (byte) | SHA-256 |

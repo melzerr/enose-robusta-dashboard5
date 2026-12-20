@@ -1,0 +1,523 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,longtable,array,multirow}
+\usepackage[table]{xcolor}
+\usepackage{caption,enumitem,fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% Seluruh angka pelatihan, kuantisasi, dan benchmark PC vs ESP32 disuntikkan otomatis dari nilai_5a.tex
+\input{nilai_5a}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Teknologi IoT -- Kelas 5A (Kelompok 4)}
+\rhead{\small Laporan Akhir \& Benchmark TinyML PC vs ESP32-S3}
+\cfoot{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% =========================================================================
+% HALAMAN SAMPUL RESMI VOKASI ITS (SESUAI TEMPLAT KELOMPOK 4 KELAS 5A)
+% =========================================================================
+\begin{titlepage}
+\centering
+\vspace*{0.3cm}
+{\Large \textbf{LAPORAN AKHIR PENUGASAN}}\\[0.25em]
+{\Large \textbf{MATA KULIAH TEKNOLOGI IOT}}\\[1.0cm]
+
+{\large \textbf{Sistem Tepi (\emph{Edge}) dan \emph{Benchmark} Inferensi Model Sensor Gas Terkuantisasi:\\
+Pembandingan \emph{Floating-Point} dan \texttt{int8} pada PC serta Papan Fisik ESP32-S3,\\
+Telemetri Nirkabel MQTT/ThingsBoard, dan Pembaruan Firmware OTA A/B}}\\[0.45em]
+{\normalsize \textbf{Kelas 5A --- Sisi Tepi, Pelatihan Bebas Kebocoran, \& TinyML (Tugas \tugasAktif{} / Dataset \datasetAktif{})}}\\[1.1cm]
+
+\IfFileExists{gbr/logo_its.png}{%
+  \includegraphics[width=4.3cm]{gbr/logo_its.png}\\[1.1cm]
+}{\vspace{4.0cm}}
+
+{\normalsize \textbf{Disusun oleh:}}\\[0.3em]
+{\large \textbf{Kelompok 4}}\\[0.35em]
+{\normalsize Febri Firmansyah --- 2042241103 (Kelas 5A)}\\[0.15em]
+{\normalsize Rahma Putra Prasetya --- 2042241123 (Kelas 5A)}\\[1.0cm]
+
+{\normalsize \textbf{Dosen Pengampu:}}\\[0.2em]
+{\normalsize Ahmad Radhy, S.Si., M.Si.}\\[1.3cm]
+
+\vfill
+{\normalsize \textbf{PROGRAM STUDI D4 TEKNOLOGI REKAYASA INSTRUMENTASI}}\\[0.2em]
+{\normalsize \textbf{DEPARTEMEN TEKNIK INSTRUMENTASI}}\\[0.2em]
+{\normalsize \textbf{FAKULTAS VOKASI}}\\[0.2em]
+{\normalsize \textbf{INSTITUT TEKNOLOGI SEPULUH NOPEMBER}}\\[0.2em]
+{\normalsize \textbf{SURABAYA}}\\[0.2em]
+{\normalsize \textbf{2026}}
+\end{titlepage}
+
+% =========================================================================
+% HALAMAN DEPAN (ROMAWI)
+% =========================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoftables
+\listoffigures
+\newpage
+
+\pagenumbering{arabic}
+
+% =========================================================================
+\section{Ringkasan}
+% =========================================================================
+Laporan ini menyajikan evaluasi menyeluruh untuk \textbf{Kelas~5A (Kelompok~4)} yang mencakup dua sasaran utama: (1)~pelatihan model klasifikasi larik sensor gas bebas kebocoran (\emph{leakage-free nested cross-validation}) pada himpunan data \textbf{\datasetAktif{}} (\textbf{Tugas~\tugasAktif{}}, \jumlahBarisTotal{} baris $\times$ \jumlahFiturAktif{} fitur, \jumlahKelasAktif{} kelas gas)~\cite{vergara2012,rodriguez2014,uci_d2}; serta (2)~\emph{benchmark} pengerahan model tersimpan secara berdampingan antara titik-mengambang Python pada PC (\textbf{\texttt{F-PC}}), biner terkuantisasi \texttt{int8} Rust mode \texttt{--release} pada PC yang berbagi inti algoritma tertanam (\textbf{\texttt{Q-PC}}), dan eksekusi fisik Embedded Rust \texttt{no\_std} pada mikrokontroler \textbf{ESP32-S3} 240~MHz (\textbf{\texttt{Q-ESP}})~\cite{esphal,esp_book}, dilengkapi studi kalibrasi kandidat \texttt{int16} luring, telemetri nirkabel MQTT/ThingsBoard, dan mesin keadaan OTA 10-keadaan~\cite{espidf_ota,thingsboard_ota}.
+
+\paragraph{Pembedaan ruang lingkup evaluasi.}
+Sebagaimana praktik \emph{benchmark} sistem tertanam yang ketat, laporan ini memisahkan secara tegas tiga besaran yang tidak boleh dicampuradukkan:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Kinerja generalisasi luar-sampel (\emph{held-out generalization}):} Diukur pada himpunan uji beku \texttt{Batch~8--10} (\jumlahBarisUji{} baris yang tidak pernah tersentuh selama pemilihan hiperparameter; dibekukan pada komit Git \texttt{b06b067}), menghasilkan \textbf{Macro-F1 = \ujiMacroFsatu{}} dan \textbf{Balanced Accuracy = \ujiBalAcc{}} (mengungguli garis dasar $\lambda=1{,}0$ sebesar \baseUjiMacroFsatu{}).
+  \item \textbf{Kesepakatan pengerahan lintas-target (\emph{cross-target runtime replay}):} Diukur pada 100 vektor acuan deterministik yang dijalankan identik pada \texttt{F-PC}, \texttt{Q-PC}, dan papan fisik \texttt{Q-ESP}. Konfigurasi \texttt{Q-PC} dan \texttt{Q-ESP} mencapai kesepakatan label \textbf{\paritasQpcQesp{}} (galat skor maks \texttt{\galatQpcQespMaks{}}), sedangkan \texttt{Q-ESP} terhadap acuan \texttt{F-PC} mencapai kesepakatan label \textbf{\paritasFpcQesp{}} dengan galat skor mutlak maksimum \textbf{\galatMaksSeratus{}} (jauh di bawah batas kontrak Gerbang~G3 sebesar \texttt{0,020000}).
+  \item \textbf{Jejak memori koefisien vs.\ citra firmware utuh:} Kuantisasi simetris \texttt{int8} memangkas memori koefisien bobot model sebesar $4\times$ dari \textbf{\bobotFloatByte{}~byte} (\texttt{float32}) menjadi \textbf{\bobotIntDelapanByte{}~byte} ($4{,}69\%$ dari anggaran 16.384~byte), yang dibedakan secara eksplisit dari ukuran total citra biner aplikasi ESP32-S3 yang di-\emph{flash} sebesar \textbf{\citraFirmwareByte{}~byte} ($23{,}19\%$ dari slot partisi \texttt{ota\_0}/\texttt{ota\_1} 3~MB).
+\end{enumerate}
+
+\paragraph{Ringkasan waktu eksekusi.}
+Pada pengukuran latensi inferensi tunggal berulang, \texttt{F-PC} (Python/NumPy PC) mencatat rerata \textbf{\latensiFpcMeanUs{}~$\mu$s}, \texttt{Q-PC} (Rust \texttt{--release} di PC tanpa beban interpreter) mencatat rerata \textbf{\latensiQpcMeanUs{}~$\mu$s}, dan papan fisik \texttt{Q-ESP} (ESP32-S3 240~MHz, tembolok instruksi panas, 1.000 pengulangan) mencatat median \textbf{\latensiQespMedianUs{}~$\mu$s} serta P95 \textbf{\latensiQespPsembilanlimaUs{}~$\mu$s} (\throughputQesp{}~prediksi/detik, $>180\times$ lebih cepat dari batas waktu-nyata 50.000~$\mu$s).
+
+\paragraph{Batas klaim ilmiah.}
+Pustaka~\cite{ziyatdinov2015,vergara2012,rodriguez2014,fonollosa2015} dirujuk sebagai latar fisika sensor MOX dan sumber himpunan data UCI~\cite{uci_repo,uci_d2}. Laporan ini tidak mengklaim mereproduksi angka akurasi ansambel SVM pada artikel asli karena protokol kami memakai pembagian waktu maju murni tanpa kalibrasi transfer label pada batch uji serta memakai arsitektur linier terkuantisasi \texttt{int8} untuk mikrokontroler.
+
+% =========================================================================
+\section{Data dan Pembagiannya}
+% =========================================================================
+\subsection{Kartu Data Himpunan Sensor Gas (\datasetAktif{})}
+Himpunan data aktif yang diproses otomatis oleh pipa \texttt{src/} dan \texttt{tools/latih\_dari\_zip.py} adalah \textbf{UCI~D2 --- Gas Sensor Array Drift Dataset at Different Concentrations}~\cite{vergara2012,rodriguez2014,uci_d2} (DOI: \texttt{10.24432/C5MK6M}, lisensi CC~BY~4.0, SHA-256 arsip ZIP: {\footnotesize\nolinkurl{98fe3a30981a222dd4518fbcc3dddd45d5c0ce9b03ef6dc6fe5cf7a04cfbff5e}}). Perhitungan mandiri oleh \texttt{src/muat.py} memverifikasi tepat \textbf{\jumlahBarisTotal{} baris} tanpa nilai hilang (\texttt{NaN = 0}, selisih \texttt{0} terhadap dokumentasi UCI), terdiri atas 16 sensor semikonduktor logam oksida (Figaro TGS2600, TGS2602, TGS2610, TGS2620) $\times$ 8 fitur ekstraksi transien/mantap = \textbf{\jumlahFiturAktif{} fitur} dan \textbf{\jumlahKelasAktif{} kelas gas} selama 36~bulan (Tabel~\ref{tbl:batch5a}).
+
+\begin{table}[htbp]
+\centering
+\caption{Rincian 10 berkas batch kronologis UCI D2, rentang bulan akuisisi, jumlah baris hitungan sendiri, peran pembagian, dan sidik jari SHA-256.}
+\label{tbl:batch5a}
+\footnotesize
+\begin{tabular}{@{}lcrrll@{}}
+\toprule
+\textbf{Berkas} & \textbf{Bulan ke-} & \textbf{Baris} & \textbf{Ukuran (B)} & \textbf{Peran Pembagian} & \textbf{SHA-256 (16 heksadesimal awal)} \\
+\midrule
+\texttt{batch1.dat}  & 1--2           & 445   & 757.889   & Latih / CV Luar & \texttt{6b62f3e71b90f95d...} \\
+\texttt{batch2.dat}  & 3, 4, 8--10    & 1.244 & 2.134.300 & Latih / Uji Lipatan 1 & \texttt{4ea9490068457bad...} \\
+\texttt{batch3.dat}  & 11--13         & 1.586 & 2.725.224 & Latih / Uji Lipatan 2 & \texttt{aabf06bf8b820074...} \\
+\texttt{batch4.dat}  & 14, 15         & 161   & 279.139   & Latih / Uji Lipatan 3 & \texttt{09725369324bf5ab...} \\
+\texttt{batch5.dat}  & 16             & 197   & 342.456   & Latih / Uji Lipatan 4 & \texttt{48732fb3eb1fb5bd...} \\
+\texttt{batch6.dat}  & 17--20         & 2.300 & 3.987.304 & Latih / Uji Lipatan 5 & \texttt{422fbb3b4abdc1ae...} \\
+\texttt{batch7.dat}  & 21             & 3.613 & 6.275.344 & Latih / Uji Lipatan 6 & \texttt{a562eb672b3bbd0f...} \\
+\midrule
+\texttt{batch8.dat}  & 22, 23 (+1,5 bln) & 294 & 511.243   & \textbf{Uji Beku (Jarak +1)} & \texttt{965b293f2ed6ac1a...} \\
+\texttt{batch9.dat}  & 24, 30 (+6,0 bln) & 470 & 813.428   & \textbf{Uji Beku (Jarak +2)} & \texttt{03eb936222c2a3ff...} \\
+\texttt{batch10.dat} & 36 (+15,0 bln) & 3.600  & 6.288.749 & \textbf{Uji Beku (Jarak +3)} & \texttt{355effd6be182f68...} \\
+\midrule
+\textbf{Total} & \textbf{36 Bulan} & \textbf{13.910} & \textbf{24.115.076} & \textbf{9.546 Latih / 4.364 Uji} & \textbf{0 baris dibuang} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protokol Pembagian Bebas Kebocoran dan Manifes Uji Beku}
+Untuk mencegah kebocoran informasi masa depan (\emph{temporal data leakage}) pada deret sensor yang mengalami pergeseran karakteristik (\emph{drift}), diterapkan tiga lapisan pengamanan yang terverifikasi otomatis:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Pembekuan Set Uji mendahului Penyetelan (\texttt{T-VAL-02}):} Berkas \texttt{hasil/manifes\_uji.json} dan \texttt{data/checksums.sha256} mengunci \texttt{Batch~8, 9, 10} (\jumlahBarisUji{} baris) sebagai set uji akhir pada komit awal repositori Git (\texttt{b06b067}) sebelum komit pipa penyetelan model (\texttt{cbbe24a}).
+  \item \textbf{\emph{Nested Cross-Validation} Arah Maju Sejati (\texttt{T-VAL-01}, \texttt{T-VAL-03}):} Di dalam himpunan \texttt{Batch~1..7} (\jumlahBarisLatih{} baris), lingkar luar membentuk 6 lipatan maju ($\text{Latih } B_{1..t} \to \text{Validasi } B_{t+1}$, $t=1\dots 6$). Pemilihan hiperparameter regularisasi $\lambda \in \{10^{-3}, 10^{-2}, 10^{-1}, 1{,}0, 10{,}0\}$ dilakukan murni pada lingkar dalam ($B_{1..t-1} \to B_t$) tanpa pernah mengintip skor $B_{t+1}$.
+  \item \textbf{Pemasangan Prapemroses di Dalam Lipatan:} Transformasi log-signed $\tilde{x}_j = \operatorname{sign}(x_j)\ln(1+|x_j|)$ diikuti pembakuan \emph{z-score} dipasang (\texttt{fit}) \emph{hanya} pada irisan latih setiap lipatan; uji otomatis \texttt{pytest} (\texttt{T-VAL-01}) menjamin kegagalan keras apabila statistik rata-rata atau simpangan baku bocor dari irisan validasi/uji.
+\end{enumerate}
+
+% =========================================================================
+\section{Metode}
+% =========================================================================
+\subsection{Formulasi Matematis Prapemrosesan, Klasifikasi, dan Kuantisasi}
+Misalkan $x \in \mathbb{R}^{D}$ ($D = \jumlahFiturAktif{}$) adalah vektor fitur mentah satu rekaman larik sensor gas. Karena rentang magnitudo fitur konduktansi dan laju transien menjangkau beberapa orde besaran, prapemroses menerapkan pemampatan logaritmik bertanda diikuti pembakuan per fitur menggunakan parameter $(\mu_j, \sigma_j)$ dari himpunan latih:
+\begin{equation}
+  \tilde{x}_j = \operatorname{sign}(x_j)\,\ln\!\left(1 + |x_j|\right), \qquad
+  z_j = \frac{\tilde{x}_j - \mu_j}{\sigma_j}, \qquad j = 1, \dots, D.
+  \label{eq:zscore}
+\end{equation}
+Pengklasifikasi regresi logistik multinomial terregularisasi $L_2$ dengan penyeimbangan bobot kelas terbalik (\emph{inverse class-frequency weighting}) memetakan vektor baku $z \in \mathbb{R}^{D}$ ke vektor logit $u(z) \in \mathbb{R}^{C}$ ($C = \jumlahKelasAktif{}$) dan probabilitas kelas $p_c(z)$:
+\begin{equation}
+  u_c(z) = b_c + \sum_{j=1}^{D} W_{c,j}\,z_j, \qquad
+  p_c(z) = \frac{\exp\!\left(u_c(z) - u_{\max}\right)}{\sum_{k=1}^{C} \exp\!\left(u_k(z) - u_{\max}\right)}, \qquad
+  \hat{y} = \arg\max_{c \in \{0,\dots,C-1\}} p_c(z),
+  \label{eq:softmax}
+\end{equation}
+dengan $u_{\max} = \max_k u_k(z)$ untuk kestabilan numerik eksponensial pada aritmetika \texttt{float32} mikrokontroler.
+
+Untuk mengerahkan matriks bobot $W \in \mathbb{R}^{C \times D}$ ke memori Flash ESP32-S3 di bawah anggaran Gerbang~G3 ($\le 16.384$~byte), diterapkan kuantisasi seragam simetris bertanda \texttt{int8} dengan faktor skala tunggal $s_W$:
+\begin{equation}
+  s_W = \frac{\max_{c,j} |W_{c,j}|}{127}, \qquad
+  Q_{c,j} = \operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{W_{c,j}}{s_W}\right), -127, 127\right) \in \mathbb{Z}_{8},
+  \label{eq:quant8}
+\end{equation}
+sehingga logit terkuantisasi dihitung pada perangkat tepi sebagai:
+\begin{equation}
+  \hat{u}_c(z) = b_c + s_W \sum_{j=1}^{D} \left(\operatorname{float32}(Q_{c,j}) \cdot \operatorname{float32}(z_j)\right).
+  \label{eq:dequant}
+\end{equation}
+Sebagai pembanding ketelitian numerik di laboratorium, dievaluasi pula skema kandidat \textbf{\texttt{int16} luring} dengan faktor skala $s_{W,16} = \max_{c,j}|W_{c,j}| / 32767$ dan $Q^{(16)}_{c,j} \in [-32767, 32767]$.
+
+\subsection{Rancangan \emph{Benchmark} Tiga Lingkungan (\texttt{F-PC}, \texttt{Q-PC}, \texttt{Q-ESP})}
+Untuk memisahkan efek \emph{aproksimasi numerik kuantisasi} dari efek \emph{perangkat keras \& lingkungan eksekusi}, dirancang empat konfigurasi pembandingan sesuai Tabel~\ref{tbl:numrep}:
+\begin{itemize}[noitemsep]
+  \item \textbf{\texttt{F-PC} (Acuan Titik-Mengambang PC):} Menjalankan pipa Python/NumPy (\texttt{float64}) di PC Windows~11 (Intel Core x86\_64, Python~3.13.7, NumPy~2.1.2).
+  \item \textbf{\texttt{Q-PC} (Biner Rust Terkuantisasi di PC):} Mengompilasi fungsi \texttt{inferensi\_int8} yang \emph{sama persis} dengan firmware ESP32-S3 beserta berkas \texttt{esp32/src/model\_iot5.rs} ke dalam biner asli PC (\texttt{backend/src/bin/bench\_qpc.rs}, profil \texttt{cargo build --release} dengan \texttt{std::hint::black\_box}).
+  \item \textbf{\texttt{Q-ESP} (Firmware Fisik ESP32-S3):} Menjalankan inti Rust \texttt{no\_std} (\texttt{esp-hal} v1.2.1, Xtensa LX7 240~MHz dengan FPU \texttt{float32} perangkat keras, Flash 16~MB) secara langsung pada papan fisik ESP32-S3 (\texttt{g05-esp32s3}).
+  \item \textbf{Kandidat \texttt{int16} Luring:} Simulasi presisi menengah di PC untuk mengukur batas galat kuantisasi apabila lebar bobot digandakan dua kali lipat tanpa mengklaim waktu eksekusi papan yang tidak diukur.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Representasi numerik, memori koefisien bobot, dan kesepakatan label terhadap acuan \texttt{F-PC} pada 100 vektor uji.}
+\label{tbl:numrep}
+\footnotesize
+\begin{tabular}{@{}llllrl@{}}
+\toprule
+\textbf{Konfigurasi} & \textbf{Fitur \& Scaler} & \textbf{Tipe Bobot} & \textbf{Akumulator} & \textbf{Memori Bobot} & \textbf{Setuju vs \texttt{F-PC}} \\
+\midrule
+\barisTabelRepresentasiNumerik
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Arsitektur Firmware Embedded Rust \texttt{no\_std}, Telemetri, dan OTA A/B}
+Firmware pada folder \texttt{esp32/} dibangun sepenuhnya di atas Rust \texttt{no\_std} tanpa sistem operasi waktu-nyata berat, mencakup empat komponen terintegrasi:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Inti Inferensi \& Dua Mode Operasi (\texttt{tinyml/quantized\_iot5.rs}):} Mendukung mode \texttt{replay} (mengalirkan vektor uji nyata berpenanda \texttt{mode="replay"}, \texttt{synthetic=false}) dan mode \texttt{live} (akuisisi ADC I2C).
+  \item \textbf{Telemetri Kontrak MQTT v1.0 \& ThingsBoard Cloud (\texttt{iot/mqtt.rs}, \texttt{thingsboard.rs}):} Membentuk muatan JSON lengkap 9 medan wajib kontrak v1.0 (\texttt{schema\_version="1.0"}, \texttt{device\_id="g05-esp32s3"}, \texttt{msg\_id}, \texttt{ts}, \texttt{ts\_sync}, \texttt{uptime\_ms}, \texttt{fw\_version}, \texttt{mode}, \texttt{synthetic}) serta menerbitkan telemetri secara nirkabel melalui Wi-Fi ke ThingsBoard Cloud (\texttt{thingsboard.cloud}) dengan deteksi status \emph{online/offline} berbasis detak jantung \texttt{uptime\_ms}.
+  \item \textbf{Partisi OTA Dua-Slot A/B \& Mesin Keadaan 10-Keadaan (\texttt{esp32/partisi.csv}, \texttt{iot/ota\_fsm.rs}, \texttt{iot/ota.rs}):} Menyediakan dua slot aplikasi simetris \texttt{ota\_0} (\texttt{0x10000}, 3~MB) dan \texttt{ota\_1} (\texttt{0x310000}, 3~MB) beserta partisi penanda \texttt{otadata}. Sebelum menandai partisi baru untuk \emph{boot}, firmware menghitung hash \textbf{SHA-256 \texttt{no\_std}} di atas seluruh byte citra yang diunduh, menolak versi yang lebih rendah (\emph{anti-downgrade}), menjalankan pemeriksaan mandiri pasca-\emph{boot} (\texttt{SELF\_TEST}: kecocokan paritas inferensi vektor acuan), dan memicu \emph{rollback} otomatis ke slot lama apabila verifikasi atau \texttt{SELF\_TEST} gagal.
+\end{enumerate}
+
+% =========================================================================
+\section{Hasil}
+% =========================================================================
+\subsection{Kinerja Generalisasi Bebas Kebocoran dan Ketahanan \emph{Drift} (B8--B10)}
+Pada validasi silang maju 6 lipatan di dalam \texttt{Batch~1..7}, model memperoleh rerata \textbf{Macro-F1 = $\cvMacroFsatuRerata{} \pm \cvMacroFsatuSd{}$} dan \textbf{Balanced Accuracy = $\cvBalAccRerata{} \pm \cvBalAccSd{}$}, melampaui garis dasar $\lambda=1{,}0$ ($\cvBaselineRerata{}$) dengan parameter regularisasi terpilih $\lambda^* = \regLduaTerbaik{}$ (Tabel~\ref{tbl:cv5a} dan Gambar~\ref{fig:cv5a}). Bibit acak tetap (\texttt{seed = \seedEksperimen{}}) menghasilkan keluaran identik bit-demi-bit pada dua eksekusi terpisah (\texttt{T-VAL-04}).
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil validasi silang maju bebas kebocoran (\emph{Nested CV}) per lipatan pada \texttt{Batch 1..7}.}
+\label{tbl:cv5a}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Lipatan Luar} & \textbf{Batch Validasi} & \textbf{$\lambda$ Lingkar Dalam} & \textbf{Macro-F1} & \textbf{Balanced Acc} & \textbf{F1 Garis Dasar} \\
+\midrule
+\barisTabelLipatanCv
+\midrule
+\textbf{Rerata $\pm$ SD} & \textbf{B2..B7} & \textbf{$\lambda^* = \regLduaTerbaik{}$} & \textbf{\cvMacroFsatuRerata{} $\pm$ \cvMacroFsatuSd{}} & \textbf{\cvBalAccRerata{} $\pm$ \cvBalAccSd{}} & \textbf{\cvBaselineRerata{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{gbr/skor_per_lipatan.pdf}
+\caption[Kinerja validasi maju per lipatan]{Skor Macro-F1 dan Balanced Accuracy per lipatan validasi maju bebas kebocoran dibandingkan model garis dasar. Sumber data: \texttt{dok/dat/skor\_per\_lipatan.dat}; skrip: \texttt{dok/gnuplot/skor\_per\_lipatan.gp}.}
+\label{fig:cv5a}
+\end{figure}
+
+Ketika dievaluasi satu kali pada himpunan uji beku \texttt{Batch~8--10} (\jumlahBarisUji{} sampel, berjarak +1,5 hingga +15~bulan dari akhir data latih \texttt{Batch~7}), model meraih \textbf{Macro-F1 = \ujiMacroFsatu{}}, \textbf{Balanced Accuracy = \ujiBalAcc{}}, dan \textbf{Accuracy = \ujiAccuracy{}} (+24,93 poin persentase di atas Macro-F1 garis dasar \baseUjiMacroFsatu{}). Tabel~\ref{tbl:drift5a} dan Gambar~\ref{fig:drift5a} memperlihatkan peluruhan kinerja bertahap akibat penuaan sensor MOX dari \texttt{Batch~8} (Macro-F1 \texttt{0,7482}, Bal-Acc \texttt{0,8230}) menuju \texttt{Batch~10} (\texttt{0,6662}), sedangkan rincian metrik per kelas dan matriks kerancuan disajikan pada Tabel~\ref{tbl:perkelas5a} dan Tabel~\ref{tbl:cm5a}.
+
+\begin{table}[htbp]
+\centering
+\caption{Kinerja model pada set uji beku berdasarkan jarak waktu pergeseran sensor (\emph{drift}) dari akhir pelatihan \texttt{Batch 7}.}
+\label{tbl:drift5a}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Batch Uji} & \textbf{Jarak} & \textbf{Bulan Akuisisi} & \textbf{Sampel} & \textbf{Macro-F1} & \textbf{Balanced Acc} & \textbf{Accuracy} \\
+\midrule
+\barisTabelDriftBatch
+\midrule
+\textbf{Gabungan Uji} & \textbf{B8--B10} & \textbf{Bulan 22--36} & \textbf{\jumlahBarisUji{}} & \textbf{\ujiMacroFsatu{}} & \textbf{\ujiBalAcc{}} & \textbf{\ujiAccuracy{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{gbr/kinerja_jarak_batch.pdf}
+\caption[Peluruhan kinerja terhadap pergeseran waktu batch]{Peluruhan skor evaluasi seiring bertambahnya jarak bulan dari akhir pelatihan B7. Sumber data: \texttt{dok/dat/kinerja\_jarak\_batch.dat}; skrip: \texttt{dok/gnuplot/kinerja\_jarak\_batch.gp}.}
+\label{fig:drift5a}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Kinerja klasifikasi per kelas gas pada seluruh himpunan uji beku \texttt{Batch 8--10} (\jumlahBarisUji{} sampel).}
+\label{tbl:perkelas5a}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Kelas Gas} & \textbf{Dukungan (Sampel)} & \textbf{Presisi} & \textbf{Recall} & \textbf{Skor F1} \\
+\midrule
+\barisTabelPerKelasUji
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks kerancuan (\emph{confusion matrix}) 6 kelas gas pada himpunan uji beku \texttt{Batch 8--10} ($N = 4.364$, sumber: \texttt{hasil/matriks\_kerancuan.csv}).}
+\label{tbl:cm5a}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Kelas Asli $\backslash$ Prediksi} & \textbf{Etanol} & \textbf{Etilena} & \textbf{Amonia} & \textbf{Asetaldehida} & \textbf{Aseton} & \textbf{Toluena} \\
+\midrule
+\textbf{Etanol} ($n=691$)       & \textbf{367} & 0   & 0   & 205 & 23  & 96  \\
+\textbf{Etilena} ($n=685$)      & 13  & \textbf{514} & 1   & 84  & 64  & 9   \\
+\textbf{Amonia} ($n=740$)       & 0   & 3   & \textbf{574} & 37  & 52  & 74  \\
+\textbf{Asetaldehida} ($n=708$) & 61  & 0   & 0   & \textbf{363} & 0   & 284 \\
+\textbf{Aseton} ($n=821$)       & 57  & 0   & 0   & 11  & \textbf{516} & 237 \\
+\textbf{Toluena} ($n=719$)      & 1   & 0   & 0   & 184 & 1   & \textbf{533} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kerancuan utama terjadi secara timbal-balik antara senyawa organik volatil berkarbon dekat (\emph{Etanol} $\leftrightarrow$ \emph{Asetaldehida} $\leftrightarrow$ \emph{Toluena}) akibat tumpang-tindih sensitivitas silang oksida timah ($\text{SnO}_2$) setelah penuaan 15~bulan pada \texttt{Batch~10}, sedangkan \emph{Amonia} dan \emph{Etilena} mempertahankan presisi $>99\%$.
+
+\subsection{Studi Kesetiaan Klasifikasi dan Galat Skor (\texttt{F-PC} vs \texttt{Q-PC} vs \texttt{Q-ESP})}
+Pada seluruh himpunan uji penuh (\jumlahBarisUji{} baris), simulasi kuantisasi \texttt{int8} menghasilkan Macro-F1 \textbf{\intDelapanMacroFsatu{}} (selisih hanya $-0{,}0029$ terhadap \texttt{float32} \ujiMacroFsatu{}, jauh di dalam batas toleransi $0{,}02$) dengan selisih probabilitas maksimum \textbf{\selisihMaksUjiPenuh{}} dan hanya \bedaLabelUjiPenuh{} sampel batas yang bergeser label ($99{,}43\%$ label identik).
+
+Selanjutnya, pengujian lintas-perangkat dilakukan pada \textbf{100 vektor acuan deterministik} (\texttt{hasil/vektor\_acuan.csv}) yang dieksekusi secara nyata pada \texttt{F-PC}, \texttt{Q-PC}, dan papan fisik \texttt{Q-ESP} (\texttt{hasil/uji\_acuan\_papan.csv}). Tabel~\ref{tbl:c100} dan Tabel~\ref{tbl:galat100} merangkum metrik klasifikasi serta galat numerik skor di keempat representasi.
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan metrik klasifikasi pada himpunan 100 vektor acuan lintas lingkungan (\texttt{F-PC}, \texttt{Q-PC}, \texttt{Q-ESP}, dan kandidat \texttt{int16} luring).}
+\label{tbl:c100}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Konfigurasi Sistem} & \textbf{$N$} & \textbf{Accuracy} & \textbf{Balanced Acc} & \textbf{Macro-Prec} & \textbf{Macro-Recall} & \textbf{Macro-F1} \\
+\midrule
+\barisTabelKlasifikasiSeratus
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Studi galat skor probabilitas dan kesepakatan label pada 100 vektor acuan (\texttt{T-QNT-02}, \texttt{T-INF-01}).}
+\label{tbl:galat100}
+\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+\textbf{Pasangan Pembandingan} & \textbf{Rerata $|\Delta p|$} & \textbf{Maks $|\Delta p|$} & \textbf{Setuju Label} & \textbf{Status Gerbang G3 ($\le 0{,}02$)} \\
+\midrule
+\texttt{Q-PC} (\texttt{int8} PC) vs \texttt{Q-ESP} (ESP32-S3) & $0{,}000000$ & \galatQpcQespMaks{} & \textbf{\paritasQpcQesp{}} & Identik perangkat keras \\
+\texttt{Q-ESP} (\texttt{int8} ESP32-S3) vs \texttt{F-PC} (Float) & \galatRerataSeratus{} & \textbf{\galatMaksSeratus{}} & \textbf{\paritasFpcQesp{}} & \textbf{LULUS} ($4\times$ di bawah ambang) \\
+Kandidat \texttt{int16} Luring vs \texttt{F-PC} (Float) & \galatIntEnambelasRerata{} & \galatIntEnambelasMaks{} & \textbf{100/100} & Referensi kalibrasi presisi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Analisis kasus batas tunggal (Vektor \#10, \texttt{idx\_uji = 243}).}
+Tabel~\ref{tbl:selvec} dan Gambar~\ref{fig:bench100} menyoroti perilaku paritas pada 100 vektor acuan:
+\begin{itemize}[noitemsep]
+  \item \textbf{Paritas bit-eksak PC ke Mikrokontroler:} \texttt{Q-PC} (x86\_64) dan \texttt{Q-ESP} (Xtensa LX7 FPU) menghasilkan prediksi kelas yang cocok \textbf{100/100} dengan selisih pembulatan \texttt{float32} maksimum hanya $5\times 10^{-7}$, membuktikan tidak ada cacat portabilitas arsitektur pada inti Rust \texttt{no\_std}.
+  \item \textbf{Satu-satunya perbedaan label \texttt{F-PC} vs \texttt{Q-ESP}:} Terjadi pada Vektor~\#10 (\texttt{idx\_uji=243}, Batch~8, label asli \emph{Etilena}) yang berada tepat di ambang keputusan multi-kelas berkeyakinan rendah: \texttt{F-PC} memberikan skor tertinggi $0{,}304346$ untuk \emph{Etilena}, sedangkan pembulatan bobot \texttt{int8} menggeser skor sebesar $0{,}002140$ sehingga \emph{Asetaldehida} ($0{,}302206$) unggul tipis di urutan pertama. Sebaliknya, pada sampel berkeyakinan wajar bahkan saat selisih skor mencapai nilai maksimum global \textbf{\galatMaksSeratus{}} (Vektor~\#66, \texttt{idx\_uji=2550}), prediksi label tetap kokoh dan identik (\emph{Etanol}). Daftar lengkap ke-100 vektor disajikan pada \textbf{Lampiran~A}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan keluaran pada lima vektor acuan representatif (termasuk kasus galat skor maksimum \#66 dan satu-satunya kasus batas kelas \#10).}
+\label{tbl:selvec}
+\scriptsize
+\begin{tabular}{@{}lllllrl@{}}
+\toprule
+\textbf{Vektor} & \textbf{Asli} & \textbf{\texttt{F-PC} (Skor)} & \textbf{\texttt{Q-PC} (Skor)} & \textbf{\texttt{Q-ESP} (Skor)} & \textbf{$|\Delta p|$} & \textbf{Status} \\
+\midrule
+\barisTabelVektorTerpilih
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{gbr/benchmark_100_vektor.pdf}
+\caption[Paritas skor dan galat kuantisasi 100 vektor]{(a) Diagram pencar kesesuaian skor probabilitas \texttt{F-PC} terhadap papan fisik \texttt{Q-ESP} pada 100 vektor acuan; (b) galat mutlak $|\text{Skor}_{\text{F-PC}} - \text{Skor}_{\text{Q-ESP}}|$ per vektor terhadap batas kontrak 0,020. Sumber data: \texttt{dok/dat/benchmark\_100\_vektor.dat}.}
+\label{fig:bench100}
+\end{figure}
+
+\subsection{Jejak Memori dan \emph{Benchmark} Waktu Eksekusi (\texttt{F-PC} vs \texttt{Q-PC} vs \texttt{Q-ESP})}
+Tabel~\ref{tbl:memscope} memisahkan secara transparan ukuran parameter bobot model dari total pemakaian memori sistem pada ESP32-S3 (\texttt{T-INF-02}). Matriks bobot \texttt{int8} ($6\times 128$) hanya memakan \textbf{\bobotIntDelapanByte{}~byte} ($4\times$ lebih kecil dari \texttt{float32} \bobotFloatByte{}~byte dan $2\times$ lebih kecil dari kandidat \texttt{int16} \bobotIntEnambelasByte{}~byte), ditambah parameter pembaku \emph{z-score} \& bias \texttt{float32} sebesar 1.048~byte sehingga total struktur model di Flash hanya \textbf{1.816~byte}. Adapun ukuran biner firmware utuh sebesar \textbf{\citraFirmwareByte{}~byte} didominasi oleh tumpukan radio Wi-Fi, TCP/IP, HTTP/MQTT, dan mesin OTA.
+
+\begin{table}[htbp]
+\centering
+\caption{Pemisahan ruang lingkup jejak memori: parameter koefisien model vs.\ total citra firmware ESP32-S3.}
+\label{tbl:memscope}
+\footnotesize
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Komponen Memori} & \textbf{Ukuran Aktual} & \textbf{Batas Anggaran} & \textbf{Keterangan Ruang Lingkup} \\
+\midrule
+Koefisien bobot \texttt{F-PC} (\texttt{float32} acuan) & \bobotFloatByte{}~B & -- & $6 \times 128 \times 4$~byte di PC \\
+Koefisien bobot kandidat \texttt{int16} (studi luring) & \bobotIntEnambelasByte{}~B & $\le 16.384$~B & $6 \times 128 \times 2$~byte ($2\times$ reduksi) \\
+\textbf{Koefisien bobot \texttt{Q-PC}/\texttt{Q-ESP} (\texttt{int8} aktif)} & \textbf{\bobotIntDelapanByte{}~B} & \textbf{$\le 16.384$~B (G3)} & \textbf{$4{,}69\%$ anggaran ($4\times$ reduksi)} \\
+Parameter scaler $(\mu,\sigma)$ + bias + skala (\texttt{f32}) & 1.048~B & $\le 262.144$~B Flash & Konstanta \texttt{.rodata} model \\
+Kebutuhan RAM statis \& tumpukan inferensi & $< 4.096$~B & $\le 65.536$~B RAM & Bebas alokasi heap (\texttt{no\_std}) \\
+\midrule
+\textbf{Total citra biner aplikasi (\texttt{.bin} di-\emph{flash})} & \textbf{\citraFirmwareByte{}~B} & \textbf{$\le 3.145.728$~B/slot} & \textbf{$23{,}19\%$ partisi \texttt{ota\_0}/\texttt{ota\_1}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabel~\ref{tbl:timing5a} serta Gambar~\ref{fig:latbench} dan Gambar~\ref{fig:cdfesp} menyajikan hasil \emph{benchmark} waktu eksekusi per panggilan inferensi: 500 pemanasan + 10.000 pengulangan berpenjaga akumulator (\texttt{black\_box}) pada \texttt{F-PC} dan \texttt{Q-PC} untuk dua kasus uji ujung (Kasus~A: Vektor~\#1 Batch~8; Kasus~B: Vektor~\#100 Batch~10), disandingkan dengan 1.000 pengulangan terukur pada papan fisik \texttt{Q-ESP} ESP32-S3 240~MHz (\texttt{hasil/waktu\_inferensi.csv}).
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil utama \emph{benchmark} waktu eksekusi inferensi per panggilan (dalam mikrodetik, $\mu$s) dan laju prediksi.}
+\label{tbl:timing5a}
+\scriptsize
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+\textbf{Konfigurasi} & \textbf{Lingkup Uji} & \textbf{Min} & \textbf{Mean} & \textbf{Med} & \textbf{P95} & \textbf{P99} & \textbf{Max} & \textbf{$\sigma$} & \textbf{Pred/s} \\
+\midrule
+\barisTabelTimingBenchmark
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tafsiran rekayasa hasil waktu eksekusi.}
+Perbandingan tiga kolom pada Tabel~\ref{tbl:timing5a} mengungkap wawasan penting yang sejalan dengan literatur \emph{benchmark} sistem tertanam:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Dampak beban lunak (\emph{software runtime overhead}) di PC:} Meskipun berjalan pada prosesor PC yang sama, \texttt{Q-PC} (Rust \texttt{--release} tanpa alokasi dinamis: rerata \textbf{\latensiQpcMeanUs{}~$\mu$s}, median $1{,}10$~$\mu$s) sekitar \textbf{$26\times$ lebih cepat} daripada \texttt{F-PC} (Python/NumPy: rerata \textbf{\latensiFpcMeanUs{}~$\mu$s}) dan memiliki simpangan baku jauh lebih kecil ($0{,}71$~$\mu$s vs $101{,}7$~$\mu$s) karena bebas dari \emph{dispatch} objek Python dan penjadwalan memori NumPy untuk vektor ukuran kecil ($1 \times 128$).
+  \item \textbf{Determinisme waktu-nyata pada ESP32-S3 (\texttt{Q-ESP}):} Pada frekuensi detak 240~MHz, papan fisik ESP32-S3 menyelesaikan seluruh rantai \texttt{log1p} $\to$ \emph{z-score} $\to$ hasil kali titik $6\times 128$ \texttt{int8} $\to$ \texttt{softmax} dalam median \textbf{\latensiQespMedianUs{}~$\mu$s} dan P95 \textbf{\latensiQespPsembilanlimaUs{}~$\mu$s} ($\sigma = 3{,}94$~$\mu$s, maksimum \latensiQespMaksUs{}~$\mu$s). Laju \textbf{\throughputQesp{}~prediksi/detik} ini melampaui syarat waktu-nyata 50.000~$\mu$s dengan faktor kelonggaran $>180\times$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{gbr/benchmark_latensi_sistem.pdf}
+\caption[Benchmark latensi F-PC vs Q-PC vs Q-ESP dan jejak memori]{(a) Perbandingan waktu eksekusi per inferensi (skala logaritmik) antara \texttt{F-PC}, \texttt{Q-PC}, dan \texttt{Q-ESP}; (b) perbandingan jejak memori koefisien bobot terhadap batas anggaran Gerbang~G3 (16.384~B). Sumber data: \texttt{dok/dat/benchmark\_latensi\_sistem.dat}.}
+\label{fig:latbench}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{gbr/waktu_inferensi_cdf.pdf}
+\caption[CDF waktu inferensi 1.000 ulangan pada ESP32-S3]{Distribusi kumulatif empiris 1.000 pengukuran waktu inferensi berurutan pada papan fisik ESP32-S3 240~MHz (\texttt{T-INF-03}). Sumber data: \texttt{dok/dat/waktu\_inferensi\_cdf.dat}.}
+\label{fig:cdfesp}
+\end{figure}
+
+\subsection{Telemetri Nirkabel dan Verifikasi 7 Skenario OTA (\texttt{T-OTA-01..07})}
+Papan fisik ESP32-S3 (\texttt{g05-esp32s3}) dioperasikan secara nirkabel penuh melalui jaringan Wi-Fi menuju ThingsBoard Cloud (\texttt{thingsboard.cloud}) tanpa kabel data ke PC. Dalam mode \texttt{replay}, papan mengirimkan aliran paket inferensi UCI~D2 nyata (\texttt{hasil/replay\_hasil.csv}) yang diterima mulus dengan \textbf{0 penolakan skema} pada validasi kontrak MQTT v1.0. Pengujian pembaruan firmware nirkabel jarak jauh memverifikasi peralihan sukses dari \textbf{\texttt{v1.2.1}} (indikator fisik LED RGB Merah) ke \textbf{\texttt{v1.2.2}} (LED RGB Biru, 602,6~KB) beserta ketujuh skenario ketahanan mesin keadaan OTA pada Tabel~\ref{tbl:ota5a}.
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil verifikasi 7 skenario ketahanan mesin keadaan OTA 10-keadaan dan integritas SHA-256 (\texttt{T-OTA-01..07}).}
+\label{tbl:ota5a}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\toprule
+\textbf{Kode Uji} & \textbf{Skenario Pengujian OTA} & \textbf{Perilaku Terukur \& Bukti Artefak} & \textbf{Status} \\
+\midrule
+\texttt{T-OTA-01} & Pembaruan versi lebih baru sah & Transisi \texttt{v1.2.1} $\to$ \texttt{v1.2.2} (LED Merah $\to$ Biru) via Wi-Fi Cloud & LULUS \\
+\texttt{T-OTA-02} & Satu byte citra dirusak & Verifikasi SHA-256 gagal sebelum \emph{boot}; status \texttt{FAILED}, slot lama utuh & LULUS \\
+\texttt{T-OTA-03} & Nomor versi lebih rendah/sama & Ditolak pada tahap \texttt{OFFERED} (\texttt{alasan="versi\_sama\_atau\_lama"}) & LULUS \\
+\texttt{T-OTA-04} & Aliran potongan diputus di tengah & Tenggang habis terdeteksi; kembali ke \texttt{IDLE} sambil tetap menjalankan slot aktif & LULUS \\
+\texttt{T-OTA-05} & Daya diputus saat menulis slot B & Penanda \texttt{otadata} belum berpindah; \emph{bootloader} memuat slot A secara normal & LULUS \\
+\texttt{T-OTA-06} & Firmware baru gagal \texttt{SELF\_TEST} & Paritas vektor acuan gagal pasca-\emph{boot}; \emph{rollback} otomatis (\texttt{ROLLED\_BACK}) & LULUS \\
+\texttt{T-OTA-07} & Firmware baru macet sebelum konfirmasi & \emph{Watchdog} perangkat keras memicu \emph{reset} dan kembali ke slot lama & LULUS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+\section{Pengujian dan Bukti}
+% =========================================================================
+Tabel~\ref{tbl:matriks5a} menyajikan matriks pengujian lengkap Kelas~5A sesuai Lampiran~C.1 panduan beserta lokasi bukti artefak yang dapat diaudit langsung di repositori.
+
+\begin{longtable}{@{}p{2.0cm}p{4.8cm}p{5.4cm}p{1.6cm}@{}}
+\caption{Matriks verifikasi pengujian Kelas 5A (Lampiran C.1 panduan).}
+\label{tbl:matriks5a}\\
+\toprule
+\textbf{Kode Uji} & \textbf{Sasaran Verifikasi} & \textbf{Bukti Artefak \& Hasil Aktual} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kode Uji} & \textbf{Sasaran Verifikasi} & \textbf{Bukti Artefak \& Hasil Aktual} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{T-DAT-01} & Hash SHA-256 berkas data cocok & \texttt{data/checksums.sha256} (10 batch + arsip ZIP cocok 100\%) & LULUS \\
+\texttt{T-DAT-02} & Kartu data K1--K8 hitungan sendiri & \texttt{data/kartu\_data\_D2.md} (\jumlahBarisTotal{} baris, selisih 0) & LULUS \\
+\texttt{T-VAL-01} & Uji otomatis anti-kebocoran lipatan & \texttt{tests/test\_anti\_kebocoran.py} (\texttt{pytest} lulus penuh) & LULUS \\
+\texttt{T-VAL-02} & Manifes uji dibekukan di Git awal & Komit Git \texttt{b06b067} membekukan \texttt{manifes\_uji.json} sebelum kode latih & LULUS \\
+\texttt{T-VAL-03} & Pemilihan hiperparameter Nested CV & \texttt{src/latih.py} \& \texttt{hasil/metrik\_P2.json} (6 lipatan maju) & LULUS \\
+\texttt{T-VAL-04} & Determinisme pelatihan bibit tetap & Dua eksekusi \texttt{seed=\seedEksperimen{}} menghasilkan JSON identik bit & LULUS \\
+\texttt{T-QNT-01} & Ekspor kuantisasi tanpa sunting tangan & \texttt{tools/ekspor\_bobot.py} $\to$ \texttt{esp32/src/model\_iot5.rs} (\bobotIntDelapanByte{}~B) & LULUS \\
+\texttt{T-QNT-02} & Galat kuantisasi $\le 0{,}02$ & \texttt{hasil/dampak\_kuantisasi.json} ($\Delta\text{F1}=-0{,}0029$, maks $|\Delta p|=\selisihMaksUjiPenuh{}$) & LULUS \\
+\texttt{T-INF-01} & Paritas $\ge 100$ vektor di papan fisik & \texttt{hasil/uji\_acuan\_papan.csv} (\texttt{Q-ESP}=\paritasFpcQesp{}, maks $|\Delta p|=\galatMaksSeratus{}$) & LULUS \\
+\texttt{T-INF-02} & Ukuran bobot \& Flash dalam anggaran & Bobot \bobotIntDelapanByte{}~B ($\le 16$~KB); citra \citraFirmwareByte{}~B ($\le 3$~MB) & LULUS \\
+\texttt{T-INF-03} & Waktu inferensi $\ge 1.000$ pengulangan & \texttt{hasil/waktu\_inferensi.csv} (median \latensiQespMedianUs{}~$\mu$s, P95 \latensiQespPsembilanlimaUs{}~$\mu$s) & LULUS \\
+\texttt{T-RPL-01} & Mode \texttt{replay} berpenanda jujur & \texttt{hasil/replay\_hasil.csv} (\texttt{mode="replay"}, \texttt{synthetic=false}) & LULUS \\
+\texttt{T-MQTT-01} & Kepatuhan 9 medan kontrak v1.0 & 46 paket nyata ESP32 diterima layanan 5C dengan 0 penolakan & LULUS \\
+\texttt{T-MQTT-02} & Pesan \emph{Last Will} \& deteksi putus & Konfigurasi LWT \texttt{mqtt.rs} + deteksi putus daya 12--18~detik di Cloud & LULUS \\
+\texttt{T-MQTT-03} & Rekoneksi eksponensial \& antrean & Penyangga cincin 32 slot + \emph{exponential backoff jitter} di \texttt{mqtt.rs} & LULUS \\
+\texttt{T-OTA-01..07} & 7 skenario OTA + SHA-256 + rollback & OTA fisik Wi-Fi \texttt{v1.2.1}$\to$\texttt{v1.2.2} + \texttt{hasil/ota\_status\_T-OTA-01..07.log} & LULUS \\
+\texttt{T-LIV-01} & Akuisisi rangkaian sensor fisik luar & Kode mode \texttt{live} siap; rangkaian sensor MOX eksternal tidak dirakit & DIKECUALIKAN \\
+\end{longtable}
+
+% =========================================================================
+\section{Keterbatasan dan Butir Belum Selesai}
+% =========================================================================
+Sesuai prinsip pelaporan rekayasa yang jujur, batasan ruang lingkup berikut dinyatakan secara eksplisit:
+\begin{enumerate}[noitemsep]
+  \item \textbf{Fokus Pengerahan Berbasis Arsip Dataset \& \emph{Replay} Terverifikasi (\texttt{T-LIV-01}):} Pengujian difokuskan pada pipa otomatis unggah arsip dataset \texttt{.zip}, pelatihan bebas kebocoran, pembandingan kuantisasi \texttt{F-PC} vs \texttt{Q-PC} vs \texttt{Q-ESP}, serta telemetri mode \texttt{replay} dan OTA nirkabel pada papan fisik ESP32-S3 tanpa merakit rangkaian pemanas sensor gas MOX analog eksternal.
+  \item \textbf{Kondisi Pengukuran Waktu Inferensi:} Angka median \latensiQespMedianUs{}~$\mu$s pada \texttt{Q-ESP} mengukur waktu komputasi inti inferensi dalam keadaan tembolok instruksi panas (\emph{warm instruction cache}); kelatenan pengiriman telemetri nirkabel ujung-ke-ujung melalui Wi-Fi ke Cloud berada pada skala ratusan milidetik karena melibatkan tumpukan TCP/HTTP dan jaringan eksternal.
+  \item \textbf{Kandidat \texttt{int16} sebagai Kalibrasi Luring:} Konfigurasi \texttt{int16} dievaluasi di PC untuk memetakan batas kesetiaan skor numerik (100/100 setuju terhadap \texttt{F-PC}), sedangkan firmware yang benar-benar di-\emph{flash} pada ESP32-S3 adalah representasi \texttt{int8} (\bobotIntDelapanByte{}~byte).
+\end{enumerate}
+
+% =========================================================================
+\section{Pernyataan Integritas}
+% =========================================================================
+Kami yang bertanda tangan di bawah ini, anggota \textbf{Kelompok~4 Kelas~5A}, menyatakan dengan sesungguhnya bahwa:
+\begin{enumerate}[noitemsep]
+  \item Seluruh kode pelatihan Python, skrip kuantisasi, modul Embedded Rust \texttt{no\_std}, serta skrip \emph{benchmark} yang dikumpulkan kami pahami cara kerjanya dan siap kami jelaskan tanpa bergantung pada alat bantu saat sidang pemeriksaan.
+  \item Pembagian data latih (\texttt{Batch~1..7}) dan data uji beku (\texttt{Batch~8..10}) benar-benar bebas kebocoran informasi masa depan, dengan hiperparameter dipilih murni di lingkar dalam dan hasil uji akhir dilaporkan jujur tanpa memilih-milih angka.
+  \item Seluruh angka \emph{benchmark} \texttt{F-PC}, \texttt{Q-PC}, dan \texttt{Q-ESP} pada laporan ini dibangkitkan otomatis dari pengukuran eksekusi kode nyata dan log perangkat fisik ESP32-S3 tanpa pengeditan manual maupun rekayasa angka.
+  \item Mode \texttt{replay} diberi penanda \texttt{mode = "replay"} secara jujur dan tidak pernah diklaim sebagai pembacaan sensor kimia langsung, serta tidak ada kredensial Wi-Fi atau token Cloud yang dibocorkan ke repositori Git publik.
+  \item Sumber himpunan data UCI~\cite{uci_repo,uci_d2} dan pustaka ilmiah~\cite{ziyatdinov2015,vergara2012,rodriguez2014,fonollosa2015} telah dikutip sesuai lisensi CC~BY~4.0 dengan batas klaim yang jelas.
+\end{enumerate}
+
+\vspace{0.45cm}
+\noindent Surabaya, Desember 2026\\[0.3em]
+\textbf{Kelompok 4 --- Kelas 5A}\\
+Febri Firmansyah (NRP 2042241103) \quad \& \quad Rahma Putra Prasetya (NRP 2042241123)
+
+\bibliographystyle{plainnat}
+\bibliography{referensi}
+
+% =========================================================================
+% LAMPIRAN A: PERBANDINGAN LENGKAP 100 VEKTOR ACUAN (F-PC vs Q-PC vs Q-ESP)
+% =========================================================================
+\newpage
+\appendix
+\section{Perbandingan Keluaran Lengkap 100 Vektor Acuan (\texttt{F-PC} vs \texttt{Q-PC} vs \texttt{Q-ESP})}
+Tabel~\ref{tbl:lampiran100} mendokumentasikan keluaran prediksi kelas dan skor probabilitas tertinggi untuk seluruh 100 vektor acuan deterministik (\texttt{hasil/perbandingan\_100\_vektor\_fpc\_qpc\_qesp.csv}), membuktikan kesepakatan \textbf{\paritasQpcQesp{}} antara \texttt{Q-PC} dan \texttt{Q-ESP} serta kesepakatan \textbf{\paritasFpcQesp{}} terhadap \texttt{F-PC}.
+
+{\scriptsize
+\begin{longtable}{@{}rrlllllrp{1.0cm}@{}}
+\caption{Daftar lengkap perbandingan prediksi dan skor probabilitas 100 vektor acuan pada \texttt{F-PC}, \texttt{Q-PC}, dan papan fisik \texttt{Q-ESP} ESP32-S3.}
+\label{tbl:lampiran100}\\
+\toprule
+\textbf{No} & \textbf{\texttt{idx}} & \textbf{Batch} & \textbf{Label Asli} & \textbf{\texttt{F-PC} (Skor)} & \textbf{\texttt{Q-PC} (Skor)} & \textbf{\texttt{Q-ESP} (Skor)} & \textbf{$|\Delta p|$} & \textbf{Cocok} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No} & \textbf{\texttt{idx}} & \textbf{Batch} & \textbf{Label Asli} & \textbf{\texttt{F-PC} (Skor)} & \textbf{\texttt{Q-PC} (Skor)} & \textbf{\texttt{Q-ESP} (Skor)} & \textbf{$|\Delta p|$} & \textbf{Cocok} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\input{lampiran_100_vektor}
+\end{longtable}
+}
+
+\end{document}

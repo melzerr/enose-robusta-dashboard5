@@ -1,14 +1,15 @@
 % DIBANGKITKAN OTOMATIS OLEH laporan_otomatis/tools/bangkit_nilai.py -- JANGAN DIEDIT MANUAL.
-% sumber : D:/IOT/TERBARU/electronic-nose-dashboard radikoncetttt/electronic-nose-dashboard/laporan_otomatis/hasil/stat.json
+% sumber : laporan_otomatis/hasil/stat.json
 % sha256 : 2d0c84c7a9eb9c3948cda79b0d6ac767f4907bd15a0135c8897af58ae241fea8
 \newcommand{\periodeAwal}{2026-12-18T00:00:00Z}
 \newcommand{\periodeAkhir}{2026-12-18T23:59:59Z}
-\newcommand{\waktuBangkit}{2026-12-18T05:51:08Z}
+\newcommand{\waktuBangkit}{2026-12-20T10:58:07Z}
 \newcommand{\versiPembangkit}{iot5-5c-report-1.0}
 \newcommand{\jumlahPerangkat}{3}
 \newcommand{\barisDipakai}{30}
 \newcommand{\barisDikecualikan}{2}
 \newcommand{\hashStat}{2d0c84c7a9eb9c3948cda79b0d6ac767f4907bd15a0135c8897af58ae241fea8}
+\newcommand{\hashStatPendek}{2d0c84c7a9eb9c3948cda79b...}
 \newcommand{\pesanDiterima}{41}
 \newcommand{\pesanDitolak}{5}
 \newcommand{\pesanDuplikat}{5}
@@ -20,4 +21,12 @@
 \newcommand{\kampanyeOtaRollback}{1}
 \newcommand{\kampanyeOtaGagal}{0}
 \newcommand{\jumlahPembandingan}{1}
-\newcommand{\ringkasanUjiAntar}{p=0.0000 (Bonferroni p=0.0000), r=0.911 (CI95: [0.760, 1.000])}
+\newcommand{\ringkasanUjiAntar}{p=0.00002 (Bonferroni p=0.00002), r=0.9111 (CI95: [0.760, 1.000])}
+\newcommand{\barisTabelAlasanTolak}{\texttt{id\_tidak\_cocok} & 1 & 20.0\% \\ \texttt{json\_tidak\_sah} & 1 & 20.0\% \\ \texttt{medan\_hilang:mode} & 1 & 20.0\% \\ \texttt{terlalu\_besar} & 1 & 20.0\% \\ \texttt{versi\_tidak\_dikenal} & 1 & 20.0\% \\}
+\newcommand{\barisTabelPerPerangkat}{\texttt{g01-b01} & 20 & 5 & 5 & 16.67\% \\ \texttt{g01-b02} & 19 & 0 & 0 & 0.00\% \\ \texttt{g01-b03} & 2 & 0 & 0 & 0.00\% \\}
+\newcommand{\barisTabelKetersediaan}{\texttt{g01-b01} & 100.00\% & 0 & 0.0 \\ \texttt{g01-b02} & 66.67\% & 1 & 60.0 \\ \texttt{g01-b03} & 0.00\% & 1 & 60.0 \\}
+\newcommand{\barisTabelSebaranLabel}{\texttt{aseton} & 8 & 26.67\% \\ \texttt{etanol} & 22 & 73.33\% \\}
+\newcommand{\barisTabelSebaranPerPerangkat}{\texttt{g01-b01} & 15 & etanol: 15 \\ \texttt{g01-b02} & 15 & aseton: 8, etanol: 7 \\}
+\newcommand{\barisTabelKampanyeOta}{\texttt{ota-01} & 1 & 1 & 0 & 0 & 0 & \texttt{CONFIRMED} \\ \texttt{ota-02} & 1 & 0 & 1 & 0 & 0 & \texttt{ROLLED\_BACK} \\ \texttt{ota-03} & 1 & 0 & 0 & 0 & 1 & \texttt{IN\_PROGRESS/MANDEK} \\}
+\newcommand{\barisTabelDurasiStateOta}{\texttt{DOWNLOADING} & 45.00 \\ \texttt{SELF\_TEST} & 30.00 \\}
+\newcommand{\barisTabelUjiPasangan}{\texttt{1.2.1} & \texttt{g01-b01 vs g01-b02} & 15 / 15 & 0.00002 & 0.00002 & 0.9111 & [0.760, 1.000] \\}

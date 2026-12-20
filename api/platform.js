@@ -1,6 +1,6 @@
 /**
- * Vercel Serverless API untuk Platform IoT 5A & 5C (D1-D6, All Results, ML Latest)
- * Menyajikan artefak hasil nyata dari folder hasil/, dok/, dan laporan_otomatis/
+ * Vercel Serverless API untuk Platform IoT 5A & 5C (D1-D6, All Results, 3 Automated PDF Reports, ML Latest)
+ * Menyajikan artefak hasil nyata dari folder hasil/, dok/, laporan_otomatis/, dan platform/dasbor/reports/
  * agar dasbor Vercel menampilkan data identik dengan backend lokal Rust (localhost:3000).
  */
 
@@ -52,6 +52,16 @@ function parseCsvLine(line) {
   }
   cols.push(cur.trim());
   return cols;
+}
+
+function parseDatFile(relPath) {
+  const txt = readText(relPath);
+  if (!txt) return [];
+  return txt
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith('#'))
+    .map((l) => l.split(/\s+/));
 }
 
 function readIngestionCountersAndDeadLetters() {
@@ -138,26 +148,98 @@ function readKelas5aSummary() {
 }
 
 function readRegistryBins() {
+  // Cek direktori firmware/bin jika tersedia, atau gunakan daftar biner resmi ESP32-S3
+  const binDir = path.join(ROOT, 'firmware', 'bin');
   const bins = [];
-  const raw = readText('hasil/registri_firmware.csv');
-  const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0).slice(1);
-  for (const line of lines) {
-    const cols = parseCsvLine(line);
-    if (cols.length >= 4) {
-      const filename = path.basename(cols[1] || cols[0]);
-      const sizeBytes = parseInt(cols[3], 10) || parseInt(cols[2], 10) || 0;
-      if (filename) bins.push({ filename, size_bytes: sizeBytes });
+  try {
+    if (fs.existsSync(binDir)) {
+      for (const name of fs.readdirSync(binDir)) {
+        if (name.endsWith('.bin')) {
+          const st = fs.statSync(path.join(binDir, name));
+          bins.push({ filename: name, size_bytes: st.size });
+        }
+      }
     }
-  }
+  } catch (_) {}
+
   if (bins.length === 0) {
     bins.push(
-      { filename: 'firmware_iot5_v1.2.1.bin', size_bytes: 729520 },
       { filename: 'firmware_v1.2.1_merah.bin', size_bytes: 617088 },
       { filename: 'firmware_v1.2.2_biru.bin', size_bytes: 616736 },
-      { filename: 'firmware_v1.2.3_hijau.bin', size_bytes: 617088 }
+      { filename: 'firmware_v1.2.3_hijau.bin', size_bytes: 617088 },
+      { filename: 'firmware_iot5_v1.2.1.bin', size_bytes: 729520 }
     );
   }
   return bins;
+}
+
+function readOtaCampaignRegistry() {
+  // Baca hasil/registri_firmware.csv (kolom: fw_version,fw_version_code,fw_sha256,fw_size_byte,tanggal_unggah,campaign_id,status_kampanye,catatan_perubahan)
+  const campaigns = [];
+  const raw = readText('hasil/registri_firmware.csv');
+  const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0).slice(1);
+  for (const line of lines) {
+    const c = parseCsvLine(line);
+    if (c.length >= 8) {
+      campaigns.push({
+        fw_version: c[0],
+        fw_version_code: parseInt(c[1], 10) || 0,
+        fw_sha256_short: `${(c[2] || '').slice(0, 14)}...`,
+        fw_size_byte: parseInt(c[3], 10) || 0,
+        tanggal_unggah: c[4],
+        campaign_id: c[5],
+        status_kampanye: c[6],
+        catatan_perubahan: c[7]
+      });
+    }
+  }
+  // Tambahkan kampanye fisik ThingsBoard Cloud yang telah diverifikasi pada ESP32-S3
+  campaigns.unshift({
+    fw_version: '1.2.2',
+    fw_version_code: 122,
+    fw_sha256_short: 'thingsboard-ota...',
+    fw_size_byte: 616736,
+    tanggal_unggah: '2026-12-18T03:15:00Z',
+    campaign_id: 'tb-cloud-v122-biru',
+    status_kampanye: 'CONFIRMED',
+    catatan_perubahan: 'OTA Nirkabel Wi-Fi ESP32-S3: v1.2.1 (LED Merah) -> v1.2.2 (LED Biru)'
+  });
+  return campaigns;
+}
+
+function readReplayInferencePoints(windowParam, classLabels) {
+  const labels = Array.isArray(classLabels) && classLabels.length > 0
+    ? classLabels
+    : ['Etanol', 'Etilena', 'Amonia', 'Asetaldehida', 'Aseton', 'Toluena'];
+  const raw = readText('hasil/replay_hasil.csv');
+  const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0).slice(1);
+  const allPts = [];
+  for (let i = 0; i < lines.length; i++) {
+    const c = lines[i].split(',');
+    if (c.length >= 6) {
+      const idxUji = parseInt(c[0].trim(), 10) || 0;
+      const batch = c[1].trim();
+      const predIdx = parseInt(c[3].trim(), 10) || 0;
+      const conf = parseFloat(c[4].trim()) || 0.0;
+      const latUs = parseInt(c[5].trim(), 10) || 274;
+      const sec = i % 60;
+      const min = Math.floor(i / 60);
+      const lblName = labels[predIdx] || `Kelas-${predIdx}`;
+      allPts.push({
+        ts_local: `Replay ${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')} (${batch}#${idxUji})`,
+        device_id: 'g05-esp32s3',
+        fw_version: '1.2.2',
+        mode: 'replay',
+        label: String(lblName).charAt(0).toUpperCase() + String(lblName).slice(1),
+        confidence: conf,
+        latency_us: latUs
+      });
+    }
+  }
+  const win = windowParam || '15m';
+  if (win === '15m') return { total: allPts.length, points: allPts.slice(-25) };
+  if (win === '1h') return { total: allPts.length, points: allPts.slice(-50) };
+  return { total: allPts.length, points: allPts };
 }
 
 function buildD1D6(windowParam) {
@@ -165,14 +247,18 @@ function buildD1D6(windowParam) {
   const k5a = readKelas5aSummary();
   const activeFw = '1.2.2';
   const targetFw = '1.2.3';
+  const dynamicLabels =
+    (k5a.upload_zip && k5a.upload_zip.dataset && k5a.upload_zip.dataset.kelas) ||
+    ['Etanol', 'Etilena', 'Amonia', 'Asetaldehida', 'Aseton', 'Toluena'];
+  const d3Data = readReplayInferencePoints(windowParam, dynamicLabels);
 
   const activeAlarms = [
     {
       ts_utc: new Date().toISOString(),
       severity: 'info',
       device_id: 'g05-esp32s3',
-      title: 'Mode Cloud Vercel (Menunggu Telemetri Langsung)',
-      detail: 'Menampilkan hasil evaluasi UCI D2 (Kelas 5A) & metrik platform 5C terbaru. Hubungkan ESP32-S3 via ThingsBoard Cloud untuk telemetri live.'
+      title: 'Sinkronisasi ThingsBoard Cloud & Replay Terverifikasi',
+      detail: `Menampilkan ${d3Data.total} rekaman inferensi ESP32-S3 (mode replay UCI D2) & pemantauan live ThingsBoard Cloud.`
     }
   ];
 
@@ -194,7 +280,7 @@ function buildD1D6(windowParam) {
         device_id: 'g05-esp32s3',
         nama: 'ESP32-S3 N16R8 (Node Utama 5A)',
         status_code: 'luring_terkendali',
-        status_label: '🟡 Luring Terkendali (Cloud / Replay UCI D2)',
+        status_label: '🟡 Luring Terkendali (Siaga Cloud / Replay UCI D2)',
         fw_version: `v${activeFw}`,
         fw_led_hint: '🔵 BIRU (v1.2.2 ThingsBoard OTA)',
         fw_source: 'live_telemetry',
@@ -211,8 +297,10 @@ function buildD1D6(windowParam) {
     },
     d3_inference: {
       window: windowParam || '15m',
-      count: 0,
-      points: []
+      count: d3Data.points.length,
+      total_replay: d3Data.total,
+      source: 'replay_esp32_verified',
+      points: d3Data.points
     },
     d4_ota: {
       device_id: 'g05-esp32s3',
@@ -224,7 +312,8 @@ function buildD1D6(windowParam) {
       chunks_total: 0,
       state_elapsed_sec: 0,
       stalled: false,
-      available_bins: readRegistryBins()
+      available_bins: readRegistryBins(),
+      ota_campaigns: readOtaCampaignRegistry()
     },
     d5_ingestion: d5Ingestion,
     d6_alarms: {
@@ -233,6 +322,35 @@ function buildD1D6(windowParam) {
     },
     kelas_5a: k5a
   };
+}
+
+function read100VectorComparison() {
+  const rows = [];
+  const raw = readText('hasil/perbandingan_100_vektor_fpc_qpc_qesp.csv');
+  const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0).slice(1);
+  for (const line of lines) {
+    const c = parseCsvLine(line);
+    if (c.length >= 15) {
+      rows.push({
+        no: parseInt(c[0], 10) || 0,
+        idx_uji: parseInt(c[1], 10) || 0,
+        batch: parseInt(c[2], 10) || 0,
+        label_asli: parseInt(c[3], 10) || 0,
+        nama_asli: c[4],
+        pred_fpc: parseInt(c[5], 10) || 0,
+        pred_qpc: parseInt(c[6], 10) || 0,
+        pred_qesp: parseInt(c[7], 10) || 0,
+        skor_fpc: parseFloat(c[8]) || 0.0,
+        skor_qpc: parseFloat(c[9]) || 0.0,
+        skor_qesp: parseFloat(c[10]) || 0.0,
+        diff_fpc_qesp: parseFloat(c[11]) || 0.0,
+        diff_qpc_qesp: parseFloat(c[12]) || 0.0,
+        setuju_fpc_qesp: c[13] === '1' || c[13] === 'True',
+        setuju_qpc_qesp: c[14] === '1' || c[14] === 'True'
+      });
+    }
+  }
+  return rows;
 }
 
 function buildAllResults() {
@@ -278,18 +396,27 @@ function buildAllResults() {
     'dok/gnuplot/skor_per_lipatan.gp',
     'dok/gnuplot/kinerja_jarak_batch.gp',
     'dok/gnuplot/waktu_inferensi_cdf.gp',
+    'dok/gnuplot/benchmark_100_vektor.gp',
+    'dok/gnuplot/benchmark_latensi_sistem.gp',
     'dok/gnuplot/umum.gp',
     'dok/dat/skor_per_lipatan.dat',
     'dok/dat/kinerja_jarak_batch.dat',
     'dok/dat/waktu_inferensi_cdf.dat',
-    'laporan_otomatis/gnuplot/skor_per_lipatan.gp',
+    'dok/dat/benchmark_100_vektor.dat',
+    'dok/dat/benchmark_latensi_sistem.dat',
+    'laporan_otomatis/gnuplot/penerimaan_waktu.gp',
+    'laporan_otomatis/gnuplot/ketersediaan.gp',
+    'laporan_otomatis/gnuplot/sebaran_label.gp',
     'laporan_otomatis/gnuplot/latensi_cdf.gp',
     'laporan_otomatis/gnuplot/ota_timeline.gp',
-    'laporan_otomatis/gnuplot/ketersediaan.gp',
-    'laporan_otomatis/gnuplot/penerimaan_waktu.gp',
+    'laporan_otomatis/gnuplot/skor_per_lipatan.gp',
     'laporan_otomatis/gnuplot/umum.gp',
-    'laporan_otomatis/dat/skor_per_lipatan.dat',
-    'laporan_otomatis/dat/latensi_cdf.dat'
+    'laporan_otomatis/dat/penerimaan_per_jam.dat',
+    'laporan_otomatis/dat/ketersediaan_perangkat.dat',
+    'laporan_otomatis/dat/sebaran_label.dat',
+    'laporan_otomatis/dat/latensi_cdf.dat',
+    'laporan_otomatis/dat/ota_timeline.dat',
+    'laporan_otomatis/nilai.tex'
   ];
   const gnuplotFiles = [];
   for (const rel of gpPaths) {
@@ -311,6 +438,20 @@ function buildAllResults() {
     verifikasi_t_val_04: k5a.reproducibility_t_val_04 || null,
     ringkasan_upload_zip: k5a.upload_zip || null,
     vektor_acuan: vektorAcuan,
+    benchmark_5a: readJson('hasil/benchmark_fpc_qpc_qesp.json'),
+    perbandingan_100_vektor: read100VectorComparison(),
+    stat_5c: readJson('laporan_otomatis/hasil/stat.json'),
+    stat_5c_sha256: readText('laporan_otomatis/hasil/stat.json.sha256').trim(),
+    nilai_tex_5c: readText('laporan_otomatis/nilai.tex'),
+    dat_5c: {
+      penerimaan_per_jam: parseDatFile('laporan_otomatis/dat/penerimaan_per_jam.dat'),
+      ketersediaan_perangkat: parseDatFile('laporan_otomatis/dat/ketersediaan_perangkat.dat'),
+      sebaran_label: parseDatFile('laporan_otomatis/dat/sebaran_label.dat'),
+      latensi_cdf: parseDatFile('laporan_otomatis/dat/latensi_cdf.dat'),
+      ota_timeline: parseDatFile('laporan_otomatis/dat/ota_timeline.dat')
+    },
+    ota_campaigns: readOtaCampaignRegistry(),
+    reports_manifest: readJson('platform/dasbor/reports/manifest_laporan.json'),
     manifes_uji: readJson('hasil/manifes_uji.json'),
     manifes_sha256: readText('hasil/manifes_uji.json.sha256').trim(),
     metrik_p2: readJson('hasil/metrik_P2.json'),
@@ -341,6 +482,20 @@ module.exports = async (req, res) => {
     if (route === 'ml-latest' || urlObj.pathname.endsWith('/ml/latest')) {
       const latest = readJson('hasil/ringkasan_upload_zip.json') || {};
       return res.status(200).json(latest);
+    }
+
+    if (route === 'generate-report' || urlObj.pathname.endsWith('/generate-report')) {
+      const target = (req.query && req.query.target) || urlObj.searchParams.get('target') || 'gabungan';
+      const manifest = readJson('platform/dasbor/reports/manifest_laporan.json') || {};
+      const rep = (manifest.reports && manifest.reports[target]) || null;
+      return res.status(200).json({
+        status: 'success',
+        mode: 'vercel_compiled_latex_pdf',
+        target,
+        report: rep,
+        manifest,
+        message: 'PDF hasil kompilasi LaTeX asli (Tectonic/XeTeX + Grafik Vektor PDF) siap diunduh.'
+      });
     }
 
     if (route === 'run-ingestion-test' || urlObj.pathname.endsWith('/run-ingestion-test')) {

@@ -983,8 +983,17 @@ def jalankan_pipa_zip(zip_path: Path, seed: int = 20262027) -> dict:
     exp_info = ekspor_bobot_rust(out_dir / "model_P2.json", ROOT / "esp32" / "src" / "model_iot5.rs")
     paritas = evaluasi_paritas_int8(out_dir / "model_P2.json", out_dir / "vektor_acuan.csv")
 
-    # Sinkronkan data grafik & laporan otomatis Kelas 5C
+    # Sinkronkan data grafik & laporan otomatis Kelas 5C + kompilasi ulang 3 laporan PDF
     sinkron_dat_lipatan(out_dir / "skor_per_lipatan.csv", ROOT / "laporan_otomatis" / "dat" / "skor_per_lipatan.dat")
+    laporan_terbarui = False
+    try:
+        import subprocess
+        if train_summary.get("kode_dataset", "").startswith("UCI_D2") or (out_dir / "uji_acuan_papan.csv").exists():
+            subprocess.run([sys.executable, str(ROOT / "tools" / "ukur_benchmark_pc_vs_esp32.py")], cwd=ROOT, check=False, timeout=90)
+        rep_run = subprocess.run([sys.executable, str(ROOT / "tools" / "bangkit_3_laporan.py"), "--target", "all"], cwd=ROOT, check=False, timeout=180)
+        laporan_terbarui = rep_run.returncode == 0
+    except Exception:
+        laporan_terbarui = False
 
     ringkasan = {
         "status": "success",
