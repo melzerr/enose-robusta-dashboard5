@@ -938,15 +938,33 @@
     } catch (_) {}
   }
 
-  function triggerPdfDownload(url, fallbackName) {
-    const a = document.createElement('a');
-    a.href = `${url}?t=${Date.now()}`;
-    a.download = fallbackName;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+  async function triggerPdfDownload(url, fallbackName) {
+    try {
+      const response = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      if (!blob.size) throw new Error('Berkas PDF kosong');
+
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = fallbackName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (err) {
+      // Fallback for environments that block fetch/blob downloads. The direct
+      // link still lets the browser open/download the served PDF.
+      const a = document.createElement('a');
+      a.href = `${url}?t=${Date.now()}`;
+      a.download = fallbackName;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
   }
 
   function initPlatform5C() {

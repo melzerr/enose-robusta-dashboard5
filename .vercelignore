@@ -28,7 +28,10 @@ laporan_otomatis/jalankan.*
 requirements.txt
 .env*
 *.bat
-*.pdf
+dok/*.pdf
+dok/gbr/*.pdf
+laporan_otomatis/*.pdf
+laporan_otomatis/gbr/*.pdf
 *.bin
 *.zip
 *.db
