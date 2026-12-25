@@ -1,0 +1,335 @@
+{
+    "dataset": "D2 - Gas Sensor Array Drift Dataset",
+    "total_samples": 13910,
+    "number_of_batches": 10,
+    "split_strategy": "Forward Leave-One-Batch-Out",
+    "number_of_folds": 9,
+    "random_split": false,
+    "batch_sample_counts": {
+        "batch1": 445,
+        "batch2": 1244,
+        "batch3": 1586,
+        "batch4": 161,
+        "batch5": 197,
+        "batch6": 2300,
+        "batch7": 3613,
+        "batch8": 294,
+        "batch9": 470,
+        "batch10": 3600
+    },
+    "folds": [
+        {
+            "fold": 1,
+            "train_batches": [
+                "batch1"
+            ],
+            "test_batch": "batch2",
+            "train_sample_count": 445,
+            "test_sample_count": 1244,
+            "train_months": [
+                1,
+                2
+            ],
+            "test_months": [
+                3,
+                4,
+                8,
+                9,
+                10
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 2,
+            "train_batches": [
+                "batch1",
+                "batch2"
+            ],
+            "test_batch": "batch3",
+            "train_sample_count": 1689,
+            "test_sample_count": 1586,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10
+            ],
+            "test_months": [
+                11,
+                12,
+                13
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 3,
+            "train_batches": [
+                "batch1",
+                "batch2",
+                "batch3"
+            ],
+            "test_batch": "batch4",
+            "train_sample_count": 3275,
+            "test_sample_count": 161,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+            ],
+            "test_months": [
+                14,
+                15
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 4,
+            "train_batches": [
+                "batch1",
+                "batch2",
+                "batch3",
+                "batch4"
+            ],
+            "test_batch": "batch5",
+            "train_sample_count": 3436,
+            "test_sample_count": 197,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+            ],
+            "test_months": [
+                16
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 5,
+            "train_batches": [
+                "batch1",
+                "batch2",
+                "batch3",
+                "batch4",
+                "batch5"
+            ],
+            "test_batch": "batch6",
+            "train_sample_count": 3633,
+            "test_sample_count": 2300,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+            ],
+            "test_months": [
+                17,
+                18,
+                19,
+                20
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 6,
+            "train_batches": [
+                "batch1",
+                "batch2",
+                "batch3",
+                "batch4",
+                "batch5",
+                "batch6"
+            ],
+            "test_batch": "batch7",
+            "train_sample_count": 5933,
+            "test_sample_count": 3613,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+            ],
+            "test_months": [
+                21
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 7,
+            "train_batches": [
+                "batch1",
+                "batch2",
+                "batch3",
+                "batch4",
+                "batch5",
+                "batch6",
+                "batch7"
+            ],
+            "test_batch": "batch8",
+            "train_sample_count": 9546,
+            "test_sample_count": 294,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21
+            ],
+            "test_months": [
+                22,
+                23
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 8,
+            "train_batches": [
+                "batch1",
+                "batch2",
+                "batch3",
+                "batch4",
+                "batch5",
+                "batch6",
+                "batch7",
+                "batch8"
+            ],
+            "test_batch": "batch9",
+            "train_sample_count": 9840,
+            "test_sample_count": 470,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+            ],
+            "test_months": [
+                24,
+                30
+            ],
+            "batch_distance": 1,
+            "month_distance": 1
+        },
+        {
+            "fold": 9,
+            "train_batches": [
+                "batch1",
+                "batch2",
+                "batch3",
+                "batch4",
+                "batch5",
+                "batch6",
+                "batch7",
+                "batch8",
+                "batch9"
+            ],
+            "test_batch": "batch10",
+            "train_sample_count": 10310,
+            "test_sample_count": 3600,
+            "train_months": [
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                30
+            ],
+            "test_months": [
+                36
+            ],
+            "batch_distance": 1,
+            "month_distance": 6
+        }
+    ]
+}

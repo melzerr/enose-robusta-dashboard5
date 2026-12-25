@@ -1,0 +1,11 @@
+batch,total_lines,valid_rows,invalid_rows
+batch1,445,0,445
+batch2,1244,0,1244
+batch3,1586,0,1586
+batch4,161,0,161
+batch5,197,0,197
+batch6,2300,0,2300
+batch7,3613,0,3613
+batch8,294,0,294
+batch9,470,0,470
+batch10,3600,0,3600

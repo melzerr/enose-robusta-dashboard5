@@ -1,0 +1,34 @@
+{
+    "total_rows": 13910,
+    "valid_rows": 13910,
+    "invalid_rows": 0,
+    "number_of_batches": 10,
+    "batch_counts": {
+        "batch1": 445,
+        "batch2": 1244,
+        "batch3": 1586,
+        "batch4": 161,
+        "batch5": 197,
+        "batch6": 2300,
+        "batch7": 3613,
+        "batch8": 294,
+        "batch9": 470,
+        "batch10": 3600
+    },
+    "class_counts": {
+        "1": 2565,
+        "2": 2926,
+        "3": 1641,
+        "4": 1936,
+        "5": 3009,
+        "6": 1833
+    },
+    "expected_features_per_row": 128,
+    "feature_summary": {
+        "total_feature_values": 1780480,
+        "minimum": -23660.6348,
+        "maximum": 670687.3477,
+        "finite_values": true
+    },
+    "issues": []
+}

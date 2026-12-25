@@ -1,0 +1,19 @@
+{
+    "model": "Logistic Regression",
+    "dataset": "D2 - Gas Sensor Array Drift Dataset",
+    "task": "P2",
+    "number_of_samples": 13910,
+    "number_of_features": 128,
+    "number_of_classes": 6,
+    "class_mapping": {
+        "1": "Ethanol",
+        "2": "Ethylene",
+        "3": "Ammonia",
+        "4": "Acetaldehyde",
+        "5": "Acetone",
+        "6": "Toluene"
+    },
+    "preprocessing": "StandardScaler",
+    "training_data": "All 10 batches",
+    "evaluation_protocol": "Forward Leave-One-Batch-Out"
+}
